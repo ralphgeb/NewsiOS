@@ -112,19 +112,37 @@ final class PlusStore: ObservableObject {
         await refresh()
     }
 
-    /// Apple's payment sheet (double-click to pay). True once the subscription is active.
-    func purchase() async -> Bool {
+    /// What happened when someone tapped Subscribe.
+    enum Outcome: Equatable { case bought, cancelled, pending, failed(String) }
+
+    /// Apple's payment sheet, through SwiftUI's purchase action so it attaches to the window on
+    /// screen (on an iPad running the iPhone app too). Every outcome is reported, never silence.
+    func purchase(with buy: PurchaseAction) async -> Outcome {
         if product == nil { await load() }
-        guard let product else { return false }
-        guard let result = try? await product.purchase() else { return false }
-        if case .success(let verification) = result, case .verified(let t) = verification {
-            await t.finish()
-            UserDefaults.standard.set(false, forKey: Plus.testFreeKey)   // buying ends a free-user test
-            UserDefaults.standard.set("store", forKey: Plus.sourceKey)
-            await refresh()
-            return true
+        guard let product else {
+            return .failed("Scout Plus couldn't be loaded from the App Store. Check your connection and try again.")
         }
-        return false
+        do {
+            switch try await buy(product) {
+            case .success(let verification):
+                guard case .verified(let t) = verification else {
+                    return .failed("The App Store couldn't confirm this purchase. Please try again.")
+                }
+                await t.finish()
+                UserDefaults.standard.set(false, forKey: Plus.testFreeKey)   // buying ends a free-user test
+                UserDefaults.standard.set("store", forKey: Plus.sourceKey)
+                await refresh()
+                return .bought
+            case .userCancelled:
+                return .cancelled
+            case .pending:
+                return .pending
+            @unknown default:
+                return .failed("Something went wrong with the App Store. Please try again.")
+            }
+        } catch {
+            return .failed("The App Store couldn't complete the purchase (\(error.localizedDescription)). Please try again.")
+        }
     }
 }
 
@@ -181,12 +199,13 @@ struct PlusSheet: View {
     @AppStorage(Plus.sinceKey) private var since = 0.0
     @State private var step = Step.offer
     @ObservedObject private var plus = PlusStore.shared
+    @Environment(\.purchase) private var buy
 
     enum Step { case offer, paying, done }
 
     /// The sheet is as tall as what's in it, measured as it draws.
     @State private var height: CGFloat = 430
-    @State private var unavailable = false
+    @State private var problem: String?
     @State private var restoreNote: String?
 
     var body: some View {
@@ -246,9 +265,10 @@ struct PlusSheet: View {
                     }
                     .buttonStyle(PressStyle())
                     .disabled(step == .paying)
-                    if unavailable {
-                        Text("The App Store isn't answering right now. Please try again in a moment.")
+                    if let problem {
+                        Text(problem)
                             .font(.system(size: 12)).foregroundStyle(Theme.accent)
+                            .multilineTextAlignment(.center)
                     }
                     // what Apple asks every subscription screen to say
                     Text("\(plus.price) a month, renews automatically until you cancel. Cancel any time in Settings › your name › Subscriptions.")
@@ -291,15 +311,21 @@ struct PlusSheet: View {
 
     /// Apple's own payment sheet.
     private func subscribe() {
-        unavailable = false
+        problem = nil
         step = .paying
         Task {
-            if await plus.purchase() {
+            switch await plus.purchase(with: buy) {
+            case .bought:
                 step = .done
                 try? await Task.sleep(for: .milliseconds(1800))
                 dismiss()
-            } else {
-                unavailable = plus.product == nil
+            case .cancelled:
+                withAnimation(.smooth) { step = .offer }
+            case .pending:
+                problem = "Your purchase is waiting for approval. Scout Plus will unlock as soon as it's approved."
+                withAnimation(.smooth) { step = .offer }
+            case .failed(let message):
+                problem = message
                 withAnimation(.smooth) { step = .offer }
             }
         }

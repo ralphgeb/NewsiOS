@@ -36,22 +36,18 @@ struct OnboardingView: View {
                 .animation(.snappy, value: page)
                 .accessibilityLabel("Page \(page + 1) of 5")
                 Spacer()
-                if page == 4 {
-                    Button("Not now") { done() }
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Theme.secondary)
-                        .padding(.trailing, 14)
-                }
                 Button {
                     if page < 4 {
                         page += 1
                     } else {
+                        // after the explanation, always on to iOS's own question (App Review 5.1.1):
+                        // the choice to allow or not is made there, not here
                         weather.requestPermission()
                         done()
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(page < 4 ? "Next" : "Allow location")
+                        Text(page < 4 ? "Next" : "Continue")
                         Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
                     }
                     .font(.system(size: 15, weight: .semibold))

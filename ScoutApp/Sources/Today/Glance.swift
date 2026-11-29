@@ -79,7 +79,7 @@ struct GlanceCard: View {
                 WeatherIcon(name: "partly-day", size: 30)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Weather").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.text)
-                    Text("Tap to allow location").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
+                    Text("Tap for your local forecast").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
                 }
             }
             .onTapGesture { weather.requestPermission() }

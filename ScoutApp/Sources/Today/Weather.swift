@@ -373,10 +373,10 @@ struct WeatherCard: View {
             WeatherIcon(name: "partly-day", size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Weather where you are").font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.text)
-                Text("Allow your location for the forecast here. Only your rough area is used, and it isn't kept.")
+                Text("Scout uses your location only for the forecast here. Only your rough area is used, and it isn't kept.")
                     .font(.system(size: 13)).foregroundStyle(Theme.secondary)
                 Button { weather.requestPermission() } label: {
-                    Text("Allow location")
+                    Text("Continue")
                         .font(.system(size: 13, weight: .semibold))
                         .padding(.horizontal, 14).frame(height: 30)
                         .background(Theme.ink, in: Capsule())
