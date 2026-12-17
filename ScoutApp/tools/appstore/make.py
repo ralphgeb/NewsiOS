@@ -1,99 +1,147 @@
 #!/usr/bin/env python3
-"""App Store screenshots for Scout: 7 pages for the 6.9" (1320 x 2868), 6.5" (1284 x 2778) and
-6.3" (1206 x 2622) iPhone sizes, in the same way as Kibi's (a headline over a framed real screen).
+"""App Store screenshots for Scout: 6 pages for the 6.9" (1320 x 2868), 6.5" (1284 x 2778) and
+6.3" (1206 x 2622) iPhone sizes. A headline on Scout's teal, over a phone showing a real screen.
 
-  python3 tools/appstore/make.py OUT_DIR
+  python3 tools/appstore/make.py OUT_DIR [sizes]
 
-The app screens come from tools/appstore/shots: real iPhone 17 Pro simulator screenshots
-(1206 x 2622, 9:41 status bar), made by the "Scout – App Store screenshots" workflow.
-Writes OUT_DIR/<size>/01.png … 07.png. Needs Playwright (node) for rendering.
+The app screens come from tools/appstore/shots: iPhone 17 Pro simulator screenshots
+(1206 x 2622, 9:41, everything unlocked) made by the "Scout – App Store screenshots" workflow.
+The Audio Widgets page draws the widgets themselves, with today's briefings.
+Writes OUT_DIR/<size>/01.png … 06.png. Needs Playwright (node) for rendering.
 """
-import json, os, subprocess, sys
+import html, json, os, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.environ.get("SCOUT_SHOTS") or os.path.join(HERE, "shots")
-LOGO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "scout-logo.svg"))
 SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778), "6.3": (1206, 2622)}
-INK = "#131B2C"
 ACCENT = "#E25555"
+DATA = "https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json"
 
-# Each page: its layout, the screens it shows, its words and its colours.
 PAGES = [
-    {"kind": "hero", "shots": ["today-light"], "bg": "#F4ECE4", "glow": "#FBD9CF",
-     "head": "Your news,\nsimplified", "sub": "The day's biggest stories, sorted for you every morning"},
-    {"kind": "phone", "shots": ["briefings-light"], "bg": "#E4ECF7", "glow": "#CBDDF5",
-     "head": "Briefings that get\nto the point", "sub": "Tech, Finance, World and Fashion, written fresh each day"},
-    {"kind": "phone", "shots": ["story-light"], "bg": "#EAF1E6", "glow": "#D3E6C9",
-     "head": "Every story\nin two minutes", "sub": "The key points, why it matters, and a link to the original"},
-    {"kind": "phone", "shots": ["stocks-light"], "bg": "#F6EFDC", "glow": "#F2E1B3",
-     "head": "Markets\nat a glance", "sub": "Your stocks, the movers and what's driving them"},
-    {"kind": "fan", "shots": ["finance-light", "today-dark", "world-light"], "bg": "#ECE6F6", "glow": "#DCD0F3",
-     "head": "Read it or\nlisten to it", "sub": "Every briefing read aloud, like your own news podcast"},
-    {"kind": "phone", "shots": ["world-light"], "bg": "#E2F0EE", "glow": "#C6E6E1",
-     "head": "The whole world,\none page", "sub": "The US, the UK, Europe and Asia: you choose what you follow"},
-    {"kind": "phone", "shots": ["briefings-dark"], "bg": "#131B2C", "glow": "#25304A", "dark": True,
-     "head": "Built for the\nlate night scroll", "sub": "Light or dark, your colours and your app icon"},
+    {"shot": "today-dark", "head": "Your News, Sorted", "sub": "Top stories, weather and your commute", "tone": 0},
+    {"shot": "briefings-light", "head": "Mornings & Evenings", "sub": "The stories that matter to start and end your day", "tone": 1},
+    {"shot": "fashion-dark", "head": "News Picked for You", "sub": "AI summaries of the topics you follow", "tone": 2},
+    {"shot": "stock-light", "head": "Stocks in the News", "sub": "See what's moving, and why", "tone": 1},
+    {"widgets": True, "head": "Audio Widgets", "sub": "No time to open the app?<br>Listen straight from your Home Screen", "tone": 0},
+    {"shot": "story-light", "head": "Every Story in Two Minutes", "sub": "The key points, and a link to the original", "tone": 2},
 ]
+# Scout's teal, a little different on each page so the row reads as a set
+TONES = [("#145565", "#0B2F3B"), ("#126070", "#0A3340"), ("#17505F", "#0C2A36")]
 
 
-def phone(shot, width):
-    """A phone `width` px wide: a slim dark frame around the real screen (its own 9:41 status bar)."""
-    border = round(width * 0.03)
-    return f'''<div class="phone" style="width:{width}px;border-width:{border}px;border-radius:{round(width * .155)}px">
-  <div class="screen" style="border-radius:{round(width * .125)}px"><img src="file://{os.path.join(SHOTS, shot + ".png")}"></div></div>'''
+def phone(inner, width):
+    """An iPhone `width` px wide: titanium edge, black bezel, the screen and the Dynamic Island."""
+    bezel = round(width * .024)
+    radius = round(width * .16)
+    return f'''<div class="phone" style="width:{width}px;border-radius:{radius}px;padding:{round(width * .008)}px">
+  <div class="bezel" style="border-radius:{radius - 6}px;padding:{bezel}px">
+    <div class="screen" style="border-radius:{radius - 6 - bezel}px">{inner}
+      <div class="island" style="width:{round(width * .27)}px;height:{round(width * .078)}px;top:{round(width * .028)}px"></div>
+    </div></div></div>'''
+
+
+def shot_img(name):
+    return f'<img class="shot" src="file://{os.path.join(SHOTS, name + ".png")}">'
+
+
+def briefing_lines():
+    """Today's section briefings, for the widgets (falls back to sample lines offline)."""
+    try:
+        b = json.load(urllib.request.urlopen(DATA, timeout=20))
+        s = b.get("sections", {})
+        ed = (b.get("editions") or [{}])[0]
+        return {
+            "lead": ed.get("title") or s.get("Tech", {}).get("title", ""),
+            "Finance": s.get("Finance", {}).get("title", ""),
+            "World": s.get("World", {}).get("title", ""),
+            "WorldText": (s.get("World", {}).get("summary", "") or "").split("\n")[0],
+            "heads": [(sec, s.get(sec, {}).get("title", "")) for sec in ("Tech", "Fashion", "Finance") if s.get(sec)],
+        }
+    except Exception:
+        return {"lead": "Markets rally as rate cut hopes build", "Finance": "Rate cut hopes lift stocks",
+                "World": "Leaders meet as talks resume", "WorldText": "Talks resumed today as leaders met to discuss the next steps.",
+                "heads": [("Tech", "A new chip race begins"), ("Fashion", "Paris shows close the season"), ("Finance", "Banks lift forecasts")]}
+
+
+def widgets_screen():
+    lines = briefing_lines()
+    t = {k: html.escape(v) for k, v in lines.items() if isinstance(v, str)}
+    heads = "".join(f'<div class="hl"><span>{html.escape(sec)}</span>{html.escape(h)}</div>' for sec, h in lines.get("heads", [])[:3])
+    play = '<div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="#fff"/></svg></div>'
+    dots = '<div class="dots"><i></i><i class="on"></i><i></i><i></i></div>'
+    return f'''<div class="home">
+  <div class="status"><span>9:41</span><span class="ic"><b></b><b></b><b></b><b></b><em></em></span></div>
+  <div class="wgrid">
+    <div class="w small"><div class="lbl"><span class="dot"></span>TOP STORY · 6:00</div><div class="big">{t["lead"]}</div></div>
+    <div class="w small"><div class="lbl">🎧 LISTEN</div><div class="sec">Finance</div><div class="line">{t["Finance"]}</div>{play}{dots}</div>
+    <div class="w wide"><div class="left"><div class="lbl">🎧 LISTEN</div><div class="sec">World</div>{play}</div>
+      <div class="right"><div class="wt">{t["World"]}</div><div class="wb">{t["WorldText"]}</div></div>{dots}</div>
+    <div class="w wide heads"><div class="lbl"><span class="dot"></span>HEADLINES</div>{heads}</div>
+  </div>
+</div>'''
 
 
 def page_html(i, size):
     W, H = SIZES[size]
     p = PAGES[i]
-    D = 1320                 # pages are drawn 1320 wide, then scaled to the size
+    D = 1320
     s = W / D
-    dark = p.get("dark", False)
-    fg = "#FFFFFF" if dark else INK
-    head = p["head"].replace("\n", "<br>")
-    logo = ""
-    if p["kind"] == "hero":
-        logo = f'<div class="logo"><img src="file://{LOGO}"><span>Scout</span></div>'
-    if p["kind"] == "fan":
-        a, b, c = p["shots"]
-        body = f'''<div class="fan">
-          <div class="side left">{phone(a, 700)}</div>
-          <div class="side right">{phone(c, 700)}</div>
-          <div class="mid">{phone(b, 860)}</div></div>'''
-    else:
-        body = f'<div class="phonewrap">{phone(p["shots"][0], 1000)}</div>'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+    a, b = TONES[p["tone"]]
+    inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"])
+    return f'''<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&display=block" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; }}
   html, body {{ width: {W}px; height: {H}px; overflow: hidden; }}
-  body {{ background: {p["bg"]}; position: relative; color: {fg}; font-family: 'Inter', sans-serif; }}
+  body {{ background: linear-gradient(180deg, {a} 0%, {b} 100%); position: relative; color: #fff; font-family: 'Inter', -apple-system, sans-serif; }}
   .stage {{ position: absolute; left: 0; top: 0; width: {D}px; height: {H / s}px; transform: scale({s}); transform-origin: 0 0; }}
-  .glow {{ position: absolute; inset: 0; background:
-      radial-gradient(900px 700px at 85% 8%, {p["glow"]}, transparent 70%),
-      radial-gradient(800px 800px at 0% 60%, {p["glow"]}, transparent 70%); }}
-  .col {{ position: absolute; left: 0; right: 0; top: 0; padding-top: {"110" if p["kind"] == "hero" else "200"}px; display: flex; flex-direction: column; align-items: center; }}
-  .logo {{ display: flex; align-items: center; gap: 26px; margin-bottom: 56px; }}
-  .logo img {{ width: 128px; height: 128px; border-radius: 30px; box-shadow: 0 18px 40px rgba(19,27,44,.25); }}
-  .logo span {{ font-size: 92px; font-weight: 850; letter-spacing: -3px; color: {INK}; }}
-  h1 {{ text-align: center; font-weight: 850; font-size: 122px; line-height: 1.02; letter-spacing: -4.5px; padding: 0 70px; }}
-  h1 em {{ font-style: normal; color: {ACCENT}; }}
-  .sub {{ text-align: center; font-weight: 550; font-size: 50px; line-height: 1.28; letter-spacing: -0.6px;
-          opacity: {".78" if dark else ".7"}; margin-top: 34px; padding: 0 130px; }}
-  .bar {{ width: 90px; height: 10px; border-radius: 5px; background: {ACCENT}; margin-top: 42px; }}
-  .phonewrap {{ position: relative; margin-top: {"120" if p["kind"] == "hero" else "150"}px; }}
-  .phone {{ position: relative; border-style: solid; border-color: #0B0F18; background: #0B0F18;
-            box-shadow: 0 60px 120px rgba(19,27,44,{".55" if dark else ".28"}), 0 0 0 3px rgba(255,255,255,{".12" if dark else ".5"}); }}
-  .screen {{ position: relative; overflow: hidden; }}
-  .screen > img {{ display: block; width: 100%; }}
-  .fan {{ position: relative; width: 1320px; height: 2000px; margin-top: 130px; }}
-  .fan .mid {{ position: absolute; left: 230px; top: 40px; z-index: 2; }}
-  .fan .side {{ position: absolute; top: 250px; z-index: 1; opacity: .96; }}
-  .fan .left {{ left: -170px; transform: rotate(-8deg); }}
-  .fan .right {{ right: -170px; transform: rotate(8deg); }}
+  .glow {{ position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 0%, rgba(120,220,230,.22), transparent 70%),
+           radial-gradient(900px 600px at 50% 100%, rgba(0,0,0,.35), transparent 70%); }}
+  .col {{ position: absolute; inset: 0; padding-top: 150px; display: flex; flex-direction: column; align-items: center; }}
+  h1 {{ font-weight: 850; font-size: {108 if len(p["head"]) > 20 else 118}px; letter-spacing: -3.5px; line-height: 1.02; text-align: center; padding: 0 60px; }}
+  .sub {{ font-weight: 500; font-size: 56px; letter-spacing: -0.8px; line-height: 1.22; text-align: center; opacity: .88; margin-top: 30px; padding: 0 110px; }}
+  .words {{ height: 470px; display: flex; flex-direction: column; align-items: center; }}
+  .phonewrap {{ position: relative; }}
+  .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
+  .bezel {{ background: #000; }}
+  .screen {{ position: relative; overflow: hidden; aspect-ratio: 1206 / 2622; background: #000; }}
+  .screen .shot {{ display: block; width: 100%; }}
+  .island {{ position: absolute; left: 50%; transform: translateX(-50%); background: #000; border-radius: 999px; z-index: 5; }}
+  /* the Home Screen with Scout's widgets */
+  .home {{ position: absolute; inset: 0; background: radial-gradient(120% 70% at 20% 10%, #4B6A8A, transparent 60%),
+           radial-gradient(120% 80% at 90% 90%, #2D3F5E, transparent 60%), linear-gradient(160deg, #3E5470, #1B2638); }}
+  .home .status {{ position: absolute; top: 34px; left: 0; right: 0; height: 60px; display: flex; justify-content: space-between; padding: 0 86px 0 96px; font-weight: 650; font-size: 46px; }}
+  .home .ic {{ display: flex; align-items: center; gap: 6px; }}
+  .home .ic b {{ width: 8px; background: #fff; border-radius: 2px; display: inline-block; }}
+  .home .ic b:nth-child(1) {{ height: 12px }} .home .ic b:nth-child(2) {{ height: 18px }} .home .ic b:nth-child(3) {{ height: 24px }} .home .ic b:nth-child(4) {{ height: 30px }}
+  .home .ic em {{ width: 66px; height: 32px; border-radius: 9px; background: #fff; margin-left: 18px; display: inline-block; }}
+  .wgrid {{ position: absolute; top: 170px; left: 56px; right: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 52px; }}
+  .w {{ background: rgba(28,30,36,.92); border-radius: 64px; padding: 44px 44px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.35); height: 420px; }}
+  .w.wide {{ grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1.7fr; gap: 30px; }}
+  .lbl {{ font-size: 28px; font-weight: 700; letter-spacing: 3px; color: rgba(255,255,255,.62); display: flex; align-items: center; gap: 12px; }}
+  .lbl .dot {{ width: 16px; height: 16px; border-radius: 50%; background: {ACCENT}; }}
+  .big {{ font-size: 46px; font-weight: 800; line-height: 1.14; margin-top: 22px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }}
+  .sec {{ font-size: 58px; font-weight: 850; margin-top: 14px; }}
+  .line {{ font-size: 34px; color: rgba(255,255,255,.65); margin-top: 8px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .play {{ position: absolute; left: 44px; bottom: 40px; width: 110px; height: 110px; border-radius: 50%; background: {ACCENT}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(226,85,85,.4); }}
+  .dots {{ position: absolute; right: 40px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; }}
+  .dots i {{ width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.3); display: block; }}
+  .dots i.on {{ background: {ACCENT}; }}
+  .wide .right {{ padding-right: 40px; }}
+  .wt {{ font-size: 40px; font-weight: 800; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .wb {{ font-size: 32px; color: rgba(255,255,255,.62); line-height: 1.3; margin-top: 14px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }}
+  .w.heads {{ display: block; height: auto; padding-bottom: 30px; }}
+  .hl {{ font-size: 36px; font-weight: 700; line-height: 1.22; padding: 22px 0; border-bottom: 2px solid rgba(255,255,255,.1);
+         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .hl:last-child {{ border-bottom: 0; }}
+  .hl span {{ color: {ACCENT}; font-size: 26px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-right: 14px; }}
+  .dock {{ position: absolute; left: 40px; right: 40px; bottom: 40px; height: 230px; border-radius: 80px; background: rgba(255,255,255,.18); backdrop-filter: blur(20px);
+           display: flex; justify-content: space-around; align-items: center; padding: 0 30px; }}
+  .dock i {{ width: 168px; height: 168px; border-radius: 42px; background: rgba(255,255,255,.28); display: block; }}
 </style></head><body><div class="stage">
   <div class="glow"></div>
-  <div class="col">{logo}<h1>{head}</h1><div class="bar"></div><div class="sub">{p["sub"]}</div>{body}</div>
+  <div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
+    <div class="phonewrap">{phone(inner, 1060)}</div></div>
 </div></body></html>'''
 
 
@@ -106,11 +154,11 @@ def main():
         d = os.path.join(out, size)
         os.makedirs(d, exist_ok=True)
         for i in range(len(PAGES)):
-            html = os.path.join(out, "_html", f"{size}_{i + 1:02d}.html")
-            os.makedirs(os.path.dirname(html), exist_ok=True)
-            with open(html, "w") as f:
+            page = os.path.join(out, "_html", f"{size}_{i + 1:02d}.html")
+            os.makedirs(os.path.dirname(page), exist_ok=True)
+            with open(page, "w") as f:
                 f.write(page_html(i, size))
-            jobs.append({"html": "file://" + os.path.abspath(html), "png": os.path.join(d, f"{i + 1:02d}.png"), "w": W, "h": H})
+            jobs.append({"html": "file://" + os.path.abspath(page), "png": os.path.join(d, f"{i + 1:02d}.png"), "w": W, "h": H})
     with open(os.path.join(out, "_jobs.json"), "w") as f:
         json.dump(jobs, f)
     subprocess.run(["node", os.path.join(HERE, "shoot.js"), os.path.join(out, "_jobs.json")], check=True)
