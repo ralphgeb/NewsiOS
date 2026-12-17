@@ -81,7 +81,9 @@ jobs:
             launch -scoutTab 1; shot "briefings-$MODE"
             launch -scoutStartURL "scout://news?section=World"; sleep 4; shot "world-$MODE"
             launch -scoutStartURL "scout://news?section=Finance"; sleep 4; shot "finance-$MODE"
+            launch -scoutStartURL "scout://news?section=Fashion"; sleep 4; shot "fashion-$MODE"
             launch -scoutTab 2; shot "stocks-$MODE"
+            launch -scoutStartURL "scout://stocks/GOOGL"; sleep 8; shot "stock-$MODE"
             [ -n "$STORY" ] && { launch -scoutStartURL "scout://story/$STORY"; sleep 6; shot "story-$MODE"; }
           done
           xcrun simctl shutdown "$UDID"

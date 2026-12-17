@@ -10,6 +10,7 @@ struct StocksView: View {
     @State private var showSearch = false
     @State private var allNews = false
     @State private var showPlus = false
+    @State private var path = NavigationPath()
 
     @AppStorage(Plus.key) private var hasPlus = false
     private var paywall: Bool { !hasPlus }
@@ -22,7 +23,7 @@ struct StocksView: View {
     }
 
     var body: some View {
-        ScoutNavigation {
+        ScoutNavigation(path: $path) {
             ScoutPage(showSettings: $showSettings, title: "Stocks", subtitle: stocks.updatedText,
                       editing: stocks.mine.isEmpty ? nil : $editing,
                       onRefresh: { await refreshAll() }, isRefreshing: stocks.isLoading, split: wide) {
@@ -54,8 +55,25 @@ struct StocksView: View {
             .sheet(isPresented: $showSearch) { StockSearchView().environmentObject(stocks) }
             .sheet(isPresented: $showPlus) { PlusSheet(reason: "Following your own stocks is part of Scout Plus.") }
             .onChange(of: stocks.mine.isEmpty) { _, empty in if empty { editing = false } }
+            // scout://stocks/AAPL opens that stock's page (scout://stocks: the list, from its top)
+            .onReceive(NotificationCenter.default.publisher(for: .scoutShowPage)) { note in
+                if let url = note.object as? URL { open(url) }
+            }
+            .onAppear { if let url = DeepLink.pending { open(url) } }
         }
     }
+
+    private func open(_ url: URL) {
+        guard url.host == "stocks" else { return }
+        DeepLink.pending = nil
+        path = NavigationPath()
+        let ticker = url.lastPathComponent.uppercased()
+        if !ticker.isEmpty, ticker != "/", validTicker(ticker) {
+            path.append(TickerRoute(ticker: ticker, name: stocks.name(ticker)))
+        }
+    }
+
+    private func validTicker(_ t: String) -> Bool { t.count <= 15 && t.allSatisfy { $0.isLetter || $0.isNumber || ".-^=".contains($0) } }
 
     private func refreshAll() async { await stocks.refreshFile() }
 
