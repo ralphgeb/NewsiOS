@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.1"
+    MARKETING_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "1"      # the workflow overrides this with the run number
     CODE_SIGN_STYLE: Automatic
     # Where the news comes from: the data folder the ScoutAI updater writes twice a day.
