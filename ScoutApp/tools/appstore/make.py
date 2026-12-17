@@ -23,7 +23,7 @@ PAGES = [
     {"shot": "briefings-light", "head": "Mornings & Evenings", "sub": "The stories that matter to start and end your day", "tone": 1},
     {"shot": "fashion-dark", "head": "News Picked for You", "sub": "AI summaries of the topics you follow", "tone": 2},
     {"shot": "stock-light", "head": "Stocks in the News", "sub": "See what's moving, and why", "tone": 1},
-    {"looks": ["look-ocean", "look-blush", "look-dusk"], "head": "Make It Yours", "sub": "Colours, themes and app icons to match your style", "tone": 2},
+    {"looks": ["look-ocean", "look-blush", "look-forest"], "head": "Make It Yours", "sub": "Colours, themes and app icons to match your style", "tone": 2},
     {"widgets": True, "head": "Audio Widgets", "sub": "No time to open the app?<br>Listen straight from your Home Screen", "tone": 0},
     {"shot": "story-light", "head": "Every Story in Two Minutes", "sub": "The key points, and a link to the original", "tone": 2},
 ]
@@ -106,9 +106,9 @@ def looks_html(p):
     return f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
     <div class="icons">{icons}</div>
     <div class="fan">
-      <div class="side left">{phone(shot_img(a), 760)}</div>
-      <div class="side right">{phone(shot_img(c), 760)}</div>
-      <div class="mid">{phone(shot_img(b), 980)}</div></div></div>'''
+      <div class="side left">{phone(shot_img(a), 780)}</div>
+      <div class="side right">{phone(shot_img(c), 780)}</div>
+      <div class="mid">{phone(shot_img(b), 880)}</div></div></div>'''
 
 
 def intro_html(p):
@@ -159,10 +159,10 @@ def page_html(i, size):
   .icons {{ display: flex; gap: 26px; margin-top: -20px; }}
   .icons img {{ width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 14px 30px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.12); }}
   .fan {{ position: relative; width: 1320px; height: 2000px; margin-top: 70px; }}
-  .fan .mid {{ position: absolute; left: 170px; top: 0; z-index: 2; }}
-  .fan .side {{ position: absolute; top: 230px; z-index: 1; }}
-  .fan .left {{ left: -250px; transform: rotate(-8deg); }}
-  .fan .right {{ right: -250px; transform: rotate(8deg); }}
+  .fan .mid {{ position: absolute; left: 220px; top: 0; z-index: 2; }}
+  .fan .side {{ position: absolute; top: 260px; z-index: 1; }}
+  .fan .left {{ left: -330px; transform: rotate(-10deg); transform-origin: 100% 0; }}
+  .fan .right {{ right: -330px; transform: rotate(10deg); transform-origin: 0 0; }}
   .peek {{ position: absolute; left: 50%; top: 1640px; transform: translateX(-50%); }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}
