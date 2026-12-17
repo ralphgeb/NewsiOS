@@ -23,7 +23,7 @@ PAGES = [
     {"shot": "briefings-light", "head": "Mornings & Evenings", "sub": "The stories that matter to start and end your day", "tone": 1},
     {"shot": "fashion-dark", "head": "News Picked for You", "sub": "AI summaries of the topics you follow", "tone": 2},
     {"shot": "stock-light", "head": "Stocks in the News", "sub": "See what's moving, and why", "tone": 1},
-    {"looks": ["look-ocean", "look-blush", "look-forest"], "head": "Make It Yours", "sub": "Colours, themes and app icons to match your style", "tone": 2},
+    {"looks": ["look-ocean-bold", "look-blush", "look-forest-bold"], "head": "Make It Yours", "sub": "Colours, themes and app icons to match your style", "tone": 2},
     {"widgets": True, "head": "Audio Widgets", "sub": "No time to open the app?<br>Listen straight from your Home Screen", "tone": 0},
     {"shot": "story-light", "head": "Every Story in Two Minutes", "sub": "The key points, and a link to the original", "tone": 2},
 ]
@@ -110,7 +110,7 @@ def looks_html(p):
       <div class="side left">{phone(shot_img(a), 780)}</div>
       <div class="side right">{phone(shot_img(c), 780)}</div>
       <div class="mid">{phone(shot_img(b), 880)}</div>
-      <div class="swatches"><span style="--c:#12C9D6">Ocean</span><span style="--c:#E46C9A">Blush</span><span style="--c:#3FCF6B">Forest</span></div></div></div>'''
+      <div class="swatches"><span style="--c:#4FC3E8">Ocean</span><span style="--c:#E46C9A">Blush</span><span style="--c:#6CCF7E">Forest</span></div></div></div>'''
 
 
 def intro_html(p):
@@ -166,17 +166,12 @@ def page_html(i, size):
   .fan .left {{ left: -330px; transform: rotate(-10deg); transform-origin: 100% 0; }}
   .fan .right {{ right: -330px; transform: rotate(10deg); transform-origin: 0 0; }}
   /* the side looks, punched up: richer colour, and each phone sits in its own coloured light */
-  .fan .side .screen img {{ filter: saturate(2.1) contrast(1.06); }}
-  .fan .side .screen {{ position: relative; }}
-  .fan .side .screen::after {{ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }}
-  .fan .left .screen::after {{ background: linear-gradient(160deg, rgba(10,150,190,.85), rgba(20,200,170,.75)); mix-blend-mode: multiply; }}
-  .fan .right .screen::after {{ background: linear-gradient(160deg, rgba(40,190,90,.9), rgba(120,215,60,.8)); mix-blend-mode: multiply; }}
-  .fan .left .phone {{ box-shadow: 0 0 0 10px #12C9D6, 0 40px 160px rgba(18,201,214,.9); }}
-  .fan .right .phone {{ box-shadow: 0 0 0 10px #3FCF6B, 0 40px 160px rgba(63,207,107,.9); }}
+  .fan .left .phone {{ box-shadow: 0 0 0 6px #4FC3E8, 0 40px 120px rgba(79,195,232,.6); }}
+  .fan .right .phone {{ box-shadow: 0 0 0 6px #6CCF7E, 0 40px 120px rgba(108,207,126,.6); }}
   .fan .mid .phone {{ box-shadow: 0 0 0 6px #E46C9A, 0 60px 140px rgba(0,0,0,.5); }}
   .glow-l, .glow-r, .glow-m {{ position: absolute; border-radius: 50%; filter: blur(70px); z-index: 0; }}
-  .glow-l {{ left: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(18,201,214,.95); }}
-  .glow-r {{ right: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(63,207,107,.9); }}
+  .glow-l {{ left: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(79,195,232,.6); }}
+  .glow-r {{ right: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(108,207,126,.55); }}
   .glow-m {{ left: 360px; top: 200px; width: 600px; height: 1300px; background: rgba(228,108,154,.45); }}
   .swatches {{ position: absolute; left: 0; right: 0; top: 1990px; display: flex; justify-content: center; gap: 30px; z-index: 3; }}
   .swatches span {{ display: inline-flex; align-items: center; gap: 16px; padding: 16px 30px; border-radius: 999px; background: rgba(255,255,255,.12);
