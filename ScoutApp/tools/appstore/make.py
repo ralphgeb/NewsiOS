@@ -23,6 +23,7 @@ PAGES = [
     {"shot": "briefings-light", "head": "Mornings & Evenings", "sub": "The stories that matter to start and end your day", "tone": 1},
     {"shot": "fashion-dark", "head": "News Picked for You", "sub": "AI summaries of the topics you follow", "tone": 2},
     {"shot": "stock-light", "head": "Stocks in the News", "sub": "See what's moving, and why", "tone": 1},
+    {"looks": ["look-ocean", "look-blush", "look-dusk"], "head": "Make It Yours", "sub": "Colours, themes and app icons to match your style", "tone": 2},
     {"widgets": True, "head": "Audio Widgets", "sub": "No time to open the app?<br>Listen straight from your Home Screen", "tone": 0},
     {"shot": "story-light", "head": "Every Story in Two Minutes", "sub": "The key points, and a link to the original", "tone": 2},
 ]
@@ -95,6 +96,21 @@ FEATURES = [
 ]
 
 
+ICONS = os.path.abspath(os.path.join(HERE, "..", "..", "Sources", "Assets.xcassets"))
+ICON_ROW = ["AppIcon", "AppIcon-Ocean", "AppIcon-Sky", "AppIcon-Blush", "AppIcon-Forest", "AppIcon-Dusk", "AppIcon-Sand"]
+
+
+def looks_html(p):
+    a, b, c = p["looks"]
+    icons = "".join(f'<img src="file://{ICONS}/{n}.appiconset/icon-1024.png">' for n in ICON_ROW)
+    return f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
+    <div class="icons">{icons}</div>
+    <div class="fan">
+      <div class="side left">{phone(shot_img(a), 760)}</div>
+      <div class="side right">{phone(shot_img(c), 760)}</div>
+      <div class="mid">{phone(shot_img(b), 980)}</div></div></div>'''
+
+
 def intro_html(p):
     cards = "".join(f'''<div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{svg}</svg></div>
       <div><div class="ft">{t}</div><div class="fs">{d}</div></div></div>''' for t, d, svg in FEATURES)
@@ -111,8 +127,8 @@ def page_html(i, size):
     D = 1320
     s = W / D
     a, b = TONES[p["tone"]]
-    inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"])
-    content = intro_html(p) if p.get("intro") else f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
+    inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"]) if p.get("shot") else ""
+    content = intro_html(p) if p.get("intro") else looks_html(p) if p.get("looks") else f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
     <div class="phonewrap">{phone(inner, 1110)}</div></div>'''
     return f'''<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&display=block" rel="stylesheet">
@@ -140,6 +156,13 @@ def page_html(i, size):
   .feat .ic svg {{ width: 70px; height: 70px; }}
   .ft {{ font-size: 66px; font-weight: 850; letter-spacing: -2px; line-height: 1.05; }}
   .fs {{ font-size: 40px; font-weight: 500; opacity: .78; margin-top: 8px; letter-spacing: -.4px; }}
+  .icons {{ display: flex; gap: 26px; margin-top: -20px; }}
+  .icons img {{ width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 14px 30px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.12); }}
+  .fan {{ position: relative; width: 1320px; height: 2000px; margin-top: 70px; }}
+  .fan .mid {{ position: absolute; left: 170px; top: 0; z-index: 2; }}
+  .fan .side {{ position: absolute; top: 230px; z-index: 1; }}
+  .fan .left {{ left: -250px; transform: rotate(-8deg); }}
+  .fan .right {{ right: -250px; transform: rotate(8deg); }}
   .peek {{ position: absolute; left: 50%; top: 1640px; transform: translateX(-50%); }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}
