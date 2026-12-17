@@ -99,10 +99,10 @@ def page_html(i, size):
   .stage {{ position: absolute; left: 0; top: 0; width: {D}px; height: {H / s}px; transform: scale({s}); transform-origin: 0 0; }}
   .glow {{ position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 0%, rgba(120,220,230,.22), transparent 70%),
            radial-gradient(900px 600px at 50% 100%, rgba(0,0,0,.35), transparent 70%); }}
-  .col {{ position: absolute; inset: 0; padding-top: 150px; display: flex; flex-direction: column; align-items: center; }}
+  .col {{ position: absolute; inset: 0; padding-top: 118px; display: flex; flex-direction: column; align-items: center; }}
   h1 {{ font-weight: 850; font-size: {108 if len(p["head"]) > 20 else 118}px; letter-spacing: -3.5px; line-height: 1.02; text-align: center; padding: 0 60px; text-wrap: balance; }}
   .sub {{ font-weight: 500; font-size: 56px; letter-spacing: -0.8px; line-height: 1.22; text-align: center; opacity: .88; margin-top: 30px; padding: 0 90px; text-wrap: balance; }}
-  .words {{ height: 470px; display: flex; flex-direction: column; align-items: center; }}
+  .words {{ height: 335px; display: flex; flex-direction: column; align-items: center; }}
   .phonewrap {{ position: relative; }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}
@@ -143,7 +143,7 @@ def page_html(i, size):
 </style></head><body><div class="stage">
   <div class="glow"></div>
   <div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
-    <div class="phonewrap">{phone(inner, 1060)}</div></div>
+    <div class="phonewrap">{phone(inner, 1110)}</div></div>
 </div></body></html>'''
 
 
