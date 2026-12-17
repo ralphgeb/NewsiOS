@@ -13,8 +13,8 @@ enum Plus {
     /// "store" once bought through the App Store.
     static let sourceKey = "plus.source"
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let privacyURL = URL(string: "https://scout-stocks.ralph-gebara.workers.dev/privacy")!
-    static let supportURL = URL(string: "https://scout-stocks.ralph-gebara.workers.dev/support")!
+    static let privacyURL = URL(string: "https://halopro.xyz/scout/privacy/")!
+    static let supportURL = URL(string: "https://halopro.xyz/scout/support/")!
 
     static var isActive: Bool { UserDefaults.standard.bool(forKey: key) }
 
