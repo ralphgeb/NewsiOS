@@ -18,6 +18,7 @@ ACCENT = "#E25555"
 DATA = "https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json"
 
 PAGES = [
+    {"intro": True, "shot": "briefings-dark", "head": "Your News,<br>Simplified", "sub": "", "tone": 1},
     {"shot": "today-dark", "head": "Your News, Sorted", "sub": "Top stories, weather and your commute", "tone": 0},
     {"shot": "briefings-light", "head": "Mornings & Evenings", "sub": "The stories that matter to start and end your day", "tone": 1},
     {"shot": "fashion-dark", "head": "News Picked for You", "sub": "AI summaries of the topics you follow", "tone": 2},
@@ -83,6 +84,27 @@ def widgets_screen():
 </div>'''
 
 
+LOGO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "scout-logo.svg"))
+FEATURES = [
+    ("Summarised briefings", "Tech, Finance, World and Fashion, every morning",
+     '<path d="M4 6h16M4 12h16M4 18h10"/>'),
+    ("2-minute reads", "The key points of every story, fast",
+     '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+    ("Audiobook-style news", "Every briefing read aloud, like a podcast",
+     '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/>'),
+]
+
+
+def intro_html(p):
+    cards = "".join(f'''<div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{svg}</svg></div>
+      <div><div class="ft">{t}</div><div class="fs">{d}</div></div></div>''' for t, d, svg in FEATURES)
+    return f'''<div class="intro">
+    <img class="mark" src="file://{LOGO}">
+    <h1 class="big">{p["head"]}</h1>
+    <div class="feats">{cards}</div>
+    <div class="peek">{phone(shot_img(p["shot"]), 1060)}</div></div>'''
+
+
 def page_html(i, size):
     W, H = SIZES[size]
     p = PAGES[i]
@@ -90,6 +112,8 @@ def page_html(i, size):
     s = W / D
     a, b = TONES[p["tone"]]
     inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"])
+    content = intro_html(p) if p.get("intro") else f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
+    <div class="phonewrap">{phone(inner, 1110)}</div></div>'''
     return f'''<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&display=block" rel="stylesheet">
 <style>
@@ -104,6 +128,19 @@ def page_html(i, size):
   .sub {{ font-weight: 500; font-size: 56px; letter-spacing: -0.8px; line-height: 1.22; text-align: center; opacity: .88; margin-top: 30px; padding: 0 90px; text-wrap: balance; }}
   .words {{ height: 335px; display: flex; flex-direction: column; align-items: center; }}
   .phonewrap {{ position: relative; }}
+  /* the first page: what Scout is, before the features */
+  .intro {{ position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 150px; }}
+  .intro .mark {{ width: 200px; height: 200px; border-radius: 46px; box-shadow: 0 30px 70px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.14); }}
+  .intro h1.big {{ font-size: 150px; letter-spacing: -6px; line-height: .98; margin-top: 60px; }}
+  .feats {{ margin-top: 80px; width: 1120px; display: flex; flex-direction: column; gap: 30px; }}
+  .feat {{ display: flex; align-items: center; gap: 40px; padding: 38px 44px; border-radius: 48px;
+           background: rgba(255,255,255,.09); border: 2px solid rgba(255,255,255,.14); box-shadow: 0 20px 50px rgba(0,0,0,.18); }}
+  .feat .ic {{ flex: none; width: 128px; height: 128px; border-radius: 36px; background: {ACCENT}; display: grid; place-items: center;
+              box-shadow: 0 14px 30px rgba(226,85,85,.45); }}
+  .feat .ic svg {{ width: 70px; height: 70px; }}
+  .ft {{ font-size: 66px; font-weight: 850; letter-spacing: -2px; line-height: 1.05; }}
+  .fs {{ font-size: 40px; font-weight: 500; opacity: .78; margin-top: 8px; letter-spacing: -.4px; }}
+  .peek {{ position: absolute; left: 50%; top: 1640px; transform: translateX(-50%); }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}
   .screen {{ position: relative; overflow: hidden; aspect-ratio: 1206 / 2622; background: #000; }}
@@ -142,8 +179,7 @@ def page_html(i, size):
   .dock i {{ width: 168px; height: 168px; border-radius: 42px; background: rgba(255,255,255,.28); display: block; }}
 </style></head><body><div class="stage">
   <div class="glow"></div>
-  <div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
-    <div class="phonewrap">{phone(inner, 1110)}</div></div>
+  {content}
 </div></body></html>'''
 
 
