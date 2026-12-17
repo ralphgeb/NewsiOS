@@ -33,10 +33,12 @@ def phone(inner, width):
     """An iPhone `width` px wide: titanium edge, black bezel, the screen and the Dynamic Island."""
     bezel = round(width * .024)
     radius = round(width * .16)
+    k = (width - 2 * round(width * .008) - 2 * bezel) / 1206   # screenshot pixels to page pixels
+    # the island exactly where the iPhone 17 Pro's is in a screenshot (x 416-789, y 42-151), a hair larger
     return f'''<div class="phone" style="width:{width}px;border-radius:{radius}px;padding:{round(width * .008)}px">
   <div class="bezel" style="border-radius:{radius - 6}px;padding:{bezel}px">
     <div class="screen" style="border-radius:{radius - 6 - bezel}px">{inner}
-      <div class="island" style="width:{round(width * .27)}px;height:{round(width * .078)}px;top:{round(width * .028)}px"></div>
+      <div class="island" style="width:{round(378 * k)}px;height:{round(114 * k)}px;top:{round(40 * k)}px"></div>
     </div></div></div>'''
 
 
@@ -98,8 +100,8 @@ def page_html(i, size):
   .glow {{ position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 0%, rgba(120,220,230,.22), transparent 70%),
            radial-gradient(900px 600px at 50% 100%, rgba(0,0,0,.35), transparent 70%); }}
   .col {{ position: absolute; inset: 0; padding-top: 150px; display: flex; flex-direction: column; align-items: center; }}
-  h1 {{ font-weight: 850; font-size: {108 if len(p["head"]) > 20 else 118}px; letter-spacing: -3.5px; line-height: 1.02; text-align: center; padding: 0 60px; }}
-  .sub {{ font-weight: 500; font-size: 56px; letter-spacing: -0.8px; line-height: 1.22; text-align: center; opacity: .88; margin-top: 30px; padding: 0 110px; }}
+  h1 {{ font-weight: 850; font-size: {108 if len(p["head"]) > 20 else 118}px; letter-spacing: -3.5px; line-height: 1.02; text-align: center; padding: 0 60px; text-wrap: balance; }}
+  .sub {{ font-weight: 500; font-size: 56px; letter-spacing: -0.8px; line-height: 1.22; text-align: center; opacity: .88; margin-top: 30px; padding: 0 90px; text-wrap: balance; }}
   .words {{ height: 470px; display: flex; flex-direction: column; align-items: center; }}
   .phonewrap {{ position: relative; }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
