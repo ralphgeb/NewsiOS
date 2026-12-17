@@ -142,6 +142,8 @@ struct RootView: View {
         // the simulator screenshots start the app on a page (-scoutStartURL scout://stocks)
         .task {
             if UserDefaults.standard.object(forKey: "scoutTab") != nil { tab = min(3, max(0, UserDefaults.standard.integer(forKey: "scoutTab"))) }
+            // and in a given look (-scoutPreset ocean), for the App Store's customisation page
+            if let id = UserDefaults.standard.string(forKey: "scoutPreset"), let preset = Preset.all.first(where: { $0.id == id }) { look.apply(preset) }
             if let s = UserDefaults.standard.string(forKey: "scoutStartURL"), let url = URL(string: s) {
                 try? await Task.sleep(for: .seconds(2))
                 open(url)

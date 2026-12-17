@@ -86,6 +86,11 @@ jobs:
             launch -scoutStartURL "scout://stocks/GOOGL"; sleep 8; shot "stock-$MODE"
             [ -n "$STORY" ] && { launch -scoutStartURL "scout://story/$STORY"; sleep 6; shot "story-$MODE"; }
           done
+          # the colour themes (customisation page), each on Today
+          xcrun simctl ui "$UDID" appearance light
+          for LOOK in ocean sky blush forest dusk sand graphite; do
+            launch -scoutTab 0 -scoutPreset $LOOK; sleep 3; shot "look-$LOOK"
+          done
           xcrun simctl shutdown "$UDID"
           ls -la "$OUT"
 
