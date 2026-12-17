@@ -76,6 +76,7 @@ struct OnboardingView: View {
 
     private func done() {
         if !Shared.hasChosenTopic { Shared.topic = .tech }   // the widget's briefing, until changed in Settings
+        Usage.count("onboarded")
         finish()
     }
 

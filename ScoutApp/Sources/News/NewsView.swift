@@ -51,6 +51,8 @@ struct NewsView: View {
                                             removal: .opacity))
             }
             .simultaneousGesture(swipe)
+            // which sections people read
+            .onChange(of: section, initial: true) { _, s in Usage.count("briefing:" + s.rawValue) }
             .storyDestinations()
             // from a widget: a section from its top, or one story
             .onReceive(NotificationCenter.default.publisher(for: .scoutShowPage)) { note in

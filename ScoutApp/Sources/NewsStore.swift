@@ -539,6 +539,7 @@ final class NewsStore: ObservableObject {
             saved.remove(at: i)
         } else {
             saved.insert(story, at: 0)
+            Usage.count("save")
         }
         persistSaved()
     }

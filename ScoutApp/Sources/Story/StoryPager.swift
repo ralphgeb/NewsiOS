@@ -68,7 +68,7 @@ struct StoryPager: View {
         // never waits for it
         .task(id: current) {
             try? await Task.sleep(for: .milliseconds(700))
-            if !Task.isCancelled, let story { store.remember(story) }
+            if !Task.isCancelled, let story { store.remember(story); Usage.count("story") }
         }
         .scrollIndicators(.hidden)
         .scrollDisabled(list.count < 2)

@@ -55,6 +55,7 @@ struct ScoutApp: App {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
+                Usage.shared.becameActive()
                 AppearanceStore.applyStyle(look.appearance.mode)
                 Task {
                     await store.refreshIfStale()
@@ -64,6 +65,7 @@ struct ScoutApp: App {
                 Task { await weather.refresh() }
                 Task { await tube.refresh() }
             case .background:
+                Usage.shared.wentAway()
                 Self.scheduleRefresh()
                 // picks up any color or topic change from this visit, in case a reload was skipped
                 WidgetCenter.shared.reloadAllTimelines()
@@ -125,7 +127,7 @@ struct RootView: View {
         // Colors are read when views draw, so a new look rebuilds the pages (the sheet stays open).
         .id(look.appearance)
         .sensoryFeedback(.selection, trigger: tab)
-        .onChange(of: tab, initial: true) { _, t in TabBarState.shared.currentTab = t }
+        .onChange(of: tab, initial: true) { _, t in TabBarState.shared.currentTab = t; Usage.shared.tabChanged(t) }
         .task { await store.refreshIfStale() }
         .sheet(isPresented: $showPlus) { PlusSheet(reason: "Listening to the briefings is part of Scout Plus.") }
         .task { Plus.share() }
@@ -152,6 +154,7 @@ struct RootView: View {
     /// (or the story), wherever you'd left it.
     private func open(_ url: URL) {
             showSettings = false
+            Usage.count("link:" + (url.host ?? "app"))   // a widget or link tapped
             if url.host == "plus" { showPlus = true; return }    // a locked widget button
             DeepLink.pending = url          // for a page that isn't on screen yet (a cold start)
             NotificationCenter.default.post(name: .scoutShowPage, object: url)

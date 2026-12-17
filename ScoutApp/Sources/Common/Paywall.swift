@@ -129,6 +129,7 @@ final class PlusStore: ObservableObject {
                     return .failed("The App Store couldn't confirm this purchase. Please try again.")
                 }
                 await t.finish()
+                Usage.count("bought")
                 UserDefaults.standard.set(false, forKey: Plus.testFreeKey)   // buying ends a free-user test
                 UserDefaults.standard.set("store", forKey: Plus.sourceKey)
                 await refresh()
@@ -231,6 +232,7 @@ struct PlusSheet: View {
         .animation(.smooth(duration: 0.35), value: step)
         .sensoryFeedback(.success, trigger: step == .done)
         .interactiveDismissDisabled(step == .paying)
+        .onAppear { Usage.count("offer") }
     }
 
     private var offer: some View {

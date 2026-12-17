@@ -3,6 +3,7 @@ import SwiftUI
 /// Counts plays on the Scout service, for the /stats page (no personal details, just what was played).
 enum Stats {
     static func played(_ kind: String, id: String, title: String) {
+        Usage.count("audio:" + kind)
         guard let base = AudioIndex.base else { return }
         var req = URLRequest(url: base.appending(path: "stats/play"))
         req.httpMethod = "POST"

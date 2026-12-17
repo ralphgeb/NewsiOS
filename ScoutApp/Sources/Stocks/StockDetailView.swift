@@ -78,6 +78,7 @@ struct StockDetailView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(symbol)
+        .onAppear { Usage.count("stock") }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .sheet(isPresented: $showPlus) { PlusSheet(reason: "Following your own stocks is part of Scout Plus.") }
