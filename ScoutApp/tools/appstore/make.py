@@ -106,9 +106,11 @@ def looks_html(p):
     return f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
     <div class="icons">{icons}</div>
     <div class="fan">
+      <div class="glow-l"></div><div class="glow-r"></div><div class="glow-m"></div>
       <div class="side left">{phone(shot_img(a), 780)}</div>
       <div class="side right">{phone(shot_img(c), 780)}</div>
-      <div class="mid">{phone(shot_img(b), 880)}</div></div></div>'''
+      <div class="mid">{phone(shot_img(b), 880)}</div>
+      <div class="swatches"><span style="--c:#12C9D6">Ocean</span><span style="--c:#E46C9A">Blush</span><span style="--c:#3FCF6B">Forest</span></div></div></div>'''
 
 
 def intro_html(p):
@@ -163,6 +165,23 @@ def page_html(i, size):
   .fan .side {{ position: absolute; top: 260px; z-index: 1; }}
   .fan .left {{ left: -330px; transform: rotate(-10deg); transform-origin: 100% 0; }}
   .fan .right {{ right: -330px; transform: rotate(10deg); transform-origin: 0 0; }}
+  /* the side looks, punched up: richer colour, and each phone sits in its own coloured light */
+  .fan .side .screen img {{ filter: saturate(2.1) contrast(1.06); }}
+  .fan .side .screen {{ position: relative; }}
+  .fan .side .screen::after {{ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }}
+  .fan .left .screen::after {{ background: linear-gradient(160deg, rgba(10,150,190,.85), rgba(20,200,170,.75)); mix-blend-mode: multiply; }}
+  .fan .right .screen::after {{ background: linear-gradient(160deg, rgba(40,190,90,.9), rgba(120,215,60,.8)); mix-blend-mode: multiply; }}
+  .fan .left .phone {{ box-shadow: 0 0 0 10px #12C9D6, 0 40px 160px rgba(18,201,214,.9); }}
+  .fan .right .phone {{ box-shadow: 0 0 0 10px #3FCF6B, 0 40px 160px rgba(63,207,107,.9); }}
+  .fan .mid .phone {{ box-shadow: 0 0 0 6px #E46C9A, 0 60px 140px rgba(0,0,0,.5); }}
+  .glow-l, .glow-r, .glow-m {{ position: absolute; border-radius: 50%; filter: blur(70px); z-index: 0; }}
+  .glow-l {{ left: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(18,201,214,.95); }}
+  .glow-r {{ right: -260px; top: 300px; width: 700px; height: 1500px; background: rgba(63,207,107,.9); }}
+  .glow-m {{ left: 360px; top: 200px; width: 600px; height: 1300px; background: rgba(228,108,154,.45); }}
+  .swatches {{ position: absolute; left: 0; right: 0; top: 1990px; display: flex; justify-content: center; gap: 30px; z-index: 3; }}
+  .swatches span {{ display: inline-flex; align-items: center; gap: 16px; padding: 16px 30px; border-radius: 999px; background: rgba(255,255,255,.12);
+                   border: 2px solid rgba(255,255,255,.2); font-size: 40px; font-weight: 750; }}
+  .swatches span::before {{ content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: 0 0 20px var(--c); }}
   .peek {{ position: absolute; left: 50%; top: 1640px; transform: translateX(-50%); }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}
