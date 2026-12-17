@@ -27,6 +27,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Scout
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:
@@ -72,6 +74,8 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: Scout
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ScoutDataURL: $(SCOUT_DATA_URL)
         ScoutStocksURL: $(SCOUT_STOCKS_URL)
         NSExtension:
