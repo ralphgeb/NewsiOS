@@ -1,0 +1,102 @@
+name: Scout – App Store screenshots (simulator)
+
+# Run by hand. Builds Scout for the simulator with everything unlocked (no padlocks in the
+# pictures), opens it on an iPhone 17 Pro (1206 x 2622, the size the App Store page generator
+# expects) in light and dark, and photographs each page with a clean 9:41 status bar. The pictures
+# are saved in ScoutApp/tools/appstore/shots on this branch and in the run's artifacts; then
+# ScoutApp/tools/appstore/make.py lays them out as App Store pages.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest released Xcode
+        run: |
+          best=""; bestv=0
+          for x in /Applications/Xcode*.app; do
+            real=$(cd "$x" 2>/dev/null && pwd -P) || continue
+            case "$real" in *[Bb]eta*|*RC*|*[Pp]review*) continue;; esac
+            out=$(DEVELOPER_DIR="$real/Contents/Developer" xcodebuild -version 2>/dev/null) || continue
+            v=$(echo "$out" | awk 'NR==1{print $2}'); b=$(echo "$out" | awk '/Build version/{print $3}')
+            [[ "$b" =~ [0-9]$ ]] || continue
+            n=$(echo "$v" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')
+            if [ "$n" -gt "$bestv" ]; then best=$real; bestv=$n; fi
+          done
+          [ -n "$best" ] && sudo xcode-select -s "$best/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build for the simulator, everything unlocked
+        working-directory: ScoutApp
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          set -o pipefail
+          xcodebuild build -project Scout.xcodeproj -scheme Scout -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            OTHER_SWIFT_FLAGS='$(inherited) -DDEMO_UNLOCKED' 2>&1 | tail -5
+
+      - name: Photograph each page on an iPhone 17 Pro
+        run: |
+          set +e
+          APP=$(ls -d ScoutApp/build/Build/Products/Debug-iphonesimulator/Scout.app)
+          OUT=ScoutApp/tools/appstore/shots
+          rm -rf "$OUT"; mkdir -p "$OUT"
+          # the day's biggest story with a picture, for the story page
+          STORY=$(curl -s https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json | python3 -c "
+          import json,sys
+          b=json.load(sys.stdin)
+          t=(b.get('editions') or [{}])[0].get('top_stories') or []
+          print(t[0]['story_id'] if t else '')")
+          echo "Story: $STORY"
+          RT=$(xcrun simctl list runtimes -j | python3 -c "
+          import json,sys
+          r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable'] and 'iPhone19' not in x['identifier']]
+          r.sort(key=lambda x:[int(p) for p in x['version'].split('.')], reverse=True)
+          print(r[0]['identifier'])")
+          UDID=$(xcrun simctl create shots com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RT")
+          echo "iPhone 17 Pro on $RT: $UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          sleep 20
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryLevel 100 --batteryState charged --cellularBars 4 --wifiBars 3 --operatorName ""
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location com.ralphgeb.scout
+          xcrun simctl location "$UDID" set 51.5072,-0.1276
+          launch() { xcrun simctl terminate "$UDID" com.ralphgeb.scout 2>/dev/null; xcrun simctl launch "$UDID" com.ralphgeb.scout -onboarded YES "$@"; sleep 25; }
+          shot() { xcrun simctl io "$UDID" screenshot "$OUT/$1.png"; echo "$1: $(sips -g pixelWidth -g pixelHeight "$OUT/$1.png" | tail -2 | tr -s ' ' | tr '\n' ' ')"; }
+          # a first launch to warm up (fonts, the news and the pictures get cached)
+          launch -scoutTab 0
+          for MODE in light dark; do
+            xcrun simctl ui "$UDID" appearance $MODE
+            sleep 5
+            launch -scoutTab 0; shot "today-$MODE"
+            launch -scoutTab 1; shot "briefings-$MODE"
+            launch -scoutStartURL "scout://news?section=World"; sleep 4; shot "world-$MODE"
+            launch -scoutStartURL "scout://news?section=Finance"; sleep 4; shot "finance-$MODE"
+            launch -scoutTab 2; shot "stocks-$MODE"
+            [ -n "$STORY" ] && { launch -scoutStartURL "scout://story/$STORY"; sleep 6; shot "story-$MODE"; }
+          done
+          xcrun simctl shutdown "$UDID"
+          ls -la "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-appstore-shots
+          path: ScoutApp/tools/appstore/shots
+
+      - name: Save the pictures on this branch
+        if: always()
+        run: |
+          git config user.name "scout-screens-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ScoutApp/tools/appstore/shots
+          git diff --cached --quiet || { git commit -m "Scout: simulator screenshots for the App Store pages" && git pull --rebase && git push; }
