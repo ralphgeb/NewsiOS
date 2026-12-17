@@ -67,6 +67,11 @@ struct StoryPager: View {
         // every story you read goes into History: once you've stayed on it a moment, so a swipe
         // never waits for it
         .task(id: current) {
+            // the pictures either side ready in memory, so a swipe never shows an empty box
+            if let i = list.firstIndex(of: current ?? route.id) {
+                let near = list[max(0, i - 1)..<min(list.count, i + 4)]
+                ImageLoader.shared.prepare(near.compactMap { store.story($0)?.imageURL })
+            }
             try? await Task.sleep(for: .milliseconds(700))
             if !Task.isCancelled, let story { store.remember(story); Usage.count("story") }
         }

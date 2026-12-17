@@ -117,6 +117,54 @@ final class ImageLoader {
 
     func cached(_ url: URL) -> UIImage? { memory.object(forKey: url as NSURL) }
 
+    /// Downloads pictures ahead of time into the disk cache (a few at a time, quietly, not in Low
+    /// Data Mode), so a story opened later shows its picture straight away.
+    private let warmSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.allowsConstrainedNetworkAccess = false
+        config.urlCache = nil
+        config.httpMaximumConnectionsPerHost = 2
+        return URLSession(configuration: config)
+    }()
+    private let warmLock = NSLock()
+    private var warmed = Set<URL>()
+
+    func warm(_ urls: [URL]) {
+        warmLock.lock()
+        let todo = urls.filter { warmed.insert($0).inserted }
+        warmLock.unlock()
+        guard !todo.isEmpty, let cache = session.configuration.urlCache else { return }
+        let headers = session.configuration.httpAdditionalHeaders as? [String: String]
+        let quiet = warmSession
+        Task.detached(priority: .utility) {
+            // four at a time
+            for start in stride(from: 0, to: todo.count, by: 4) {
+                await withTaskGroup(of: Void.self) { group in
+                    for url in todo[start..<min(todo.count, start + 4)] {
+                        group.addTask {
+                            let request = URLRequest(url: url)
+                            if cache.cachedResponse(for: request) != nil { return }
+                            var req = request
+                            req.allHTTPHeaderFields = headers
+                            guard let result = try? await quiet.data(for: req),
+                                  let http = result.1 as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return }
+                            cache.storeCachedResponse(CachedURLResponse(response: result.1, data: result.0), for: request)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Gets pictures ready in memory (the next stories in a swipe).
+    func prepare(_ urls: [URL]) {
+        let todo = urls.filter { cached($0) == nil }
+        guard !todo.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            for url in todo { _ = await self.image(url) }
+        }
+    }
+
     func image(_ url: URL) async -> UIImage? {
         if let img = cached(url) { return img }
         guard let result = try? await session.data(from: url),
@@ -141,8 +189,9 @@ struct RemoteImage<Placeholder: View>: View {
 
     var body: some View {
         ZStack {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+            // a picture already in memory shows on the very first frame, with no placeholder flash
+            if let shown = image ?? url.flatMap({ ImageLoader.shared.cached($0) }) {
+                Image(uiImage: shown).resizable().scaledToFill()
                     .transition(.opacity)
             } else {
                 placeholder()

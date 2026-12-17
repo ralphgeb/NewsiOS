@@ -134,6 +134,16 @@ final class NewsStore: ObservableObject {
         if let data = Feed.cached(Feed.briefing), let b = Feed.decodeBriefing(data) {
             briefing = b
         }
+        warmImages()
+    }
+
+    /// Fetches every picture in the background, briefings first, then stories in rank order, so
+    /// a story you open or swipe to already has its picture.
+    private func warmImages() {
+        var urls = briefing.sections.values.compactMap(\.imageURL) + briefing.editions.compactMap(\.imageURL)
+        let now = Date.now
+        urls += stories.map { ($0, rankScore($0, now: now)) }.sorted { $0.1 > $1.1 }.compactMap(\.0.imageURL)
+        ImageLoader.shared.warm(urls)
     }
 
     /// Fetches the latest news and briefing. The updater writes them twice a day, so this is cheap.
@@ -150,6 +160,7 @@ final class NewsStore: ObservableObject {
             }.value
             if let file = decoded.0 { apply(file) }
             if let brief = decoded.1 { briefing = brief }
+            warmImages()
             lastFetch = .now
             lastError = decoded.0 == nil ? "The news file couldn't be read. It may be mid-update; try again shortly." : nil
             WidgetCenter.shared.reloadTimelines(ofKind: Shared.widgetKind)
