@@ -107,6 +107,8 @@ final class ImageLoader {
 
     private init() {
         memory.countLimit = 300
+        // decoded pictures, in bytes: room for every briefing's cover and the first stories of each
+        memory.totalCostLimit = 220 << 20
         let config = URLSessionConfiguration.default
         config.urlCache = URLCache(memoryCapacity: 30 << 20, diskCapacity: 300 << 20)
         config.requestCachePolicy = .returnCacheDataElseLoad
@@ -156,12 +158,21 @@ final class ImageLoader {
         }
     }
 
-    /// Gets pictures ready in memory (the next stories in a swipe).
-    func prepare(_ urls: [URL]) {
-        let todo = urls.filter { cached($0) == nil }
-        guard !todo.isEmpty else { return }
-        Task.detached(priority: .utility) {
-            for url in todo { _ = await self.image(url) }
+    /// Gets pictures ready in memory, in the order given, four at a time, so they show on the
+    /// first frame (briefing covers, the top of each list, the next stories in a swipe).
+    @discardableResult
+    func prepare(_ urls: [URL], priority: TaskPriority = .utility) -> Task<Void, Never>? {
+        var seen = Set<URL>()
+        let todo = urls.filter { cached($0) == nil && seen.insert($0).inserted }
+        guard !todo.isEmpty else { return nil }
+        return Task.detached(priority: priority) {
+            for start in stride(from: 0, to: todo.count, by: 4) {
+                await withTaskGroup(of: Void.self) { group in
+                    for url in todo[start..<min(todo.count, start + 4)] {
+                        group.addTask { _ = await self.image(url) }
+                    }
+                }
+            }
         }
     }
 
@@ -172,7 +183,8 @@ final class ImageLoader {
               let img = UIImage(data: result.0) else { return nil }
         // shrink big pictures once, so scrolling stays smooth
         let ready = img.preparingThumbnail(of: Self.fit(img.size, max: 1200)) ?? img
-        memory.setObject(ready, forKey: url as NSURL)
+        let px = ready.size.width * ready.scale * ready.size.height * ready.scale
+        memory.setObject(ready, forKey: url as NSURL, cost: Int(px * 4))
         return ready
     }
 

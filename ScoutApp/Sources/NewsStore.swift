@@ -137,13 +137,29 @@ final class NewsStore: ObservableObject {
         warmImages()
     }
 
-    /// Fetches every picture in the background, briefings first, then stories in rank order, so
-    /// a story you open or swipe to already has its picture.
+    /// Every picture, fetched in the background in the order you meet them: Today's cover, the
+    /// picture at the top of each briefing, then down each briefing's list (first story of every
+    /// section, then the second, …), then the rest. The covers and the top of each list are also
+    /// made ready in memory, so moving between briefings shows them straight away.
     private func warmImages() {
-        var urls = briefing.sections.values.compactMap(\.imageURL) + briefing.editions.compactMap(\.imageURL)
+        var order: [URL] = briefing.editions.sorted { $0.generated > $1.generated }.compactMap(\.imageURL)
+        for section in NewsSection.allCases {
+            let brief = section.topic.flatMap { briefing.section($0) }
+            if let url = brief?.imageURL ?? story(brief?.leadStoryId)?.imageURL { order.append(url) }
+        }
+        let lists = NewsSection.allCases.map { newsItems($0) }
+        for k in 0..<(lists.map(\.count).max() ?? 0) {
+            for list in lists where k < list.count { if let u = list[k].imageURL { order.append(u) } }
+        }
+        let tops = order.count
         let now = Date.now
-        urls += stories.map { ($0, rankScore($0, now: now)) }.sorted { $0.1 > $1.1 }.compactMap(\.0.imageURL)
-        ImageLoader.shared.warm(urls)
+        order += stories.map { ($0, rankScore($0, now: now)) }.sorted { $0.1 > $1.1 }.compactMap(\.0.imageURL)
+        var seen = Set<URL>()
+        order = order.filter { seen.insert($0).inserted }
+        // in memory: Today's and each briefing's cover, and the first few stories of every list
+        let ready = Array(order.prefix(min(tops, briefing.editions.count + NewsSection.allCases.count * 5)))
+        ImageLoader.shared.prepare(ready, priority: .userInitiated)
+        ImageLoader.shared.warm(order)
     }
 
     /// Fetches the latest news and briefing. The updater writes them twice a day, so this is cheap.

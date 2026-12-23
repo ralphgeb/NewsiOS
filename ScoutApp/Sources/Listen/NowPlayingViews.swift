@@ -334,10 +334,15 @@ struct ScoutPlaceholder: View {
             Theme.track
             GeometryReader { g in
                 let side = min(g.size.width, g.size.height) * 0.5
-                ScoutMark(color: .white.opacity(0.92))
+                let d = max(0.6, side / 90)      // depth of the indent, in step with the size
+                // pressed into the card: one solid shape (spokes and dots joined, so nothing
+                // overlaps darker), shaded inside at the top and catching the light at the bottom
+                ScoutMarkShape()
+                    .fill(Color.black.opacity(0.07)
+                        .shadow(.inner(color: .black.opacity(0.32), radius: d, x: d * 0.6, y: d))
+                        .shadow(.inner(color: .white.opacity(0.35), radius: d * 0.8, x: -d * 0.4, y: -d * 0.7)))
+                    .shadow(color: .white.opacity(0.7), radius: 0, x: 0, y: d * 0.5)
                     .frame(width: side, height: side)
-                    .shadow(color: .black.opacity(0.22), radius: 0.6, x: 0.8, y: 1)
-                    .shadow(color: .white.opacity(0.8), radius: 0.5, x: -0.6, y: -0.8)
                     .frame(width: g.size.width, height: g.size.height)
             }
         }
@@ -350,21 +355,26 @@ struct ScoutMark: View {
     var color: Color = .white
 
     var body: some View {
-        Canvas { ctx, size in
-            let k = min(size.width, size.height) / 640      // the drawing spans about 640 of the 1024 grid
-            let hub = CGPoint(x: size.width / 2 + 18 * k, y: size.height / 2 + 6 * k)
-            let nodes: [(CGFloat, CGFloat, CGFloat)] = [(-200, -214, 70), (176, -168, 76), (-232, 10, 44), (-104, 262, 58), (176, 170, 54)]
-            for (dx, dy, _) in nodes {
-                var spoke = Path()
-                spoke.move(to: hub)
-                spoke.addLine(to: CGPoint(x: hub.x + dx * k, y: hub.y + dy * k))
-                ctx.stroke(spoke, with: .color(color), style: StrokeStyle(lineWidth: 30 * k, lineCap: .round))
-            }
-            for (dx, dy, r) in nodes {
-                ctx.fill(Path(ellipseIn: CGRect(x: hub.x + (dx - r) * k, y: hub.y + (dy - r) * k, width: 2 * r * k, height: 2 * r * k)), with: .color(color))
-            }
-            ctx.fill(Path(ellipseIn: CGRect(x: hub.x - 92 * k, y: hub.y - 92 * k, width: 184 * k, height: 184 * k)), with: .color(color))
+        ScoutMarkShape().fill(color)
+    }
+}
+
+/// The mark as one outline: spokes, nodes and hub joined into a single shape.
+struct ScoutMarkShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let size = rect.size
+        let k = min(size.width, size.height) / 640      // the drawing spans about 640 of the 1024 grid
+        let hub = CGPoint(x: rect.midX + 18 * k, y: rect.midY + 6 * k)
+        let nodes: [(CGFloat, CGFloat, CGFloat)] = [(-200, -214, 70), (176, -168, 76), (-232, 10, 44), (-104, 262, 58), (176, 170, 54)]
+        var shape = Path(ellipseIn: CGRect(x: hub.x - 92 * k, y: hub.y - 92 * k, width: 184 * k, height: 184 * k))
+        for (dx, dy, r) in nodes {
+            var spoke = Path()
+            spoke.move(to: hub)
+            spoke.addLine(to: CGPoint(x: hub.x + dx * k, y: hub.y + dy * k))
+            shape = shape.union(spoke.strokedPath(StrokeStyle(lineWidth: 30 * k, lineCap: .round)))
+            shape = shape.union(Path(ellipseIn: CGRect(x: hub.x + (dx - r) * k, y: hub.y + (dy - r) * k, width: 2 * r * k, height: 2 * r * k)))
         }
+        return shape
     }
 }
 

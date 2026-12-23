@@ -1,0 +1,31 @@
+name: Scout - expire a TestFlight build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version whose builds to expire (e.g. 1.1)"
+        required: true
+      build:
+        description: "Only this build number (leave empty for every build of that version)"
+        required: false
+        default: ""
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ScoutApp/tools/asc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Expire
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          VERSION: ${{ github.event.inputs.version }}
+          BUILD: ${{ github.event.inputs.build }}
+        run: node ScoutApp/tools/asc/expire-build.mjs "$VERSION" "$BUILD"
