@@ -338,39 +338,21 @@ struct HeroCard: View {
     let story: Story
 
     var body: some View {
-        switch LayoutStyle.current {
-        case .classic: classic
-        default: BigTile(story: story, title: story.title, text: story.summary, height: Design.heroImage)
-        }
+        BigTile(story: story, title: story.title, text: story.summary, height: Design.heroImage)
     }
+}
 
-    private var classic: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            StoryImage(story: story)
-                .frame(height: Design.heroImage)
-            VStack(alignment: .leading, spacing: 8) {
-                SourceLine(story: story)
-                Text(story.title)
-                    .font(Theme.headline(21))
-                    .foregroundStyle(Theme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let summary = story.summary, !summary.isEmpty {
-                    Text(summary)
-                        .font(.system(size: 14))
-                        .foregroundStyle(Theme.secondary)
-                        .lineLimit(3)
-                }
-                HStack(spacing: 6) {
-                    Text(Format.ago(story.published)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
-                    TickerChips(story: story)
-                }
-            }
-            .padding(16)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+/// A row's picture: square on the left, where it faces the text, and rounded on the right like
+/// the card it sits in; on a taller row (one with companies under it) only its top right is
+/// rounded.
+struct RowPictureShape: Shape {
+    var tall = false
+    var radius: CGFloat = 16
+
+    func path(in rect: CGRect) -> Path {
+        UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 0,
+                               bottomTrailingRadius: tall ? 0 : radius, topTrailingRadius: radius,
+                               style: .continuous).path(in: rect)
     }
 }
 
@@ -389,7 +371,7 @@ struct StoryRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 SourceLine(story: story)
                 Text(story.title)
-                    .font(Theme.headline(Design.big ? 16.5 : 16))
+                    .font(Theme.headline(16.5))
                     .foregroundStyle(Theme.text)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -402,7 +384,7 @@ struct StoryRow: View {
             Spacer(minLength: 0)
             StoryImage(story: story)
                 .frame(width: Design.thumbnail, height: Design.thumbnail)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .clipShape(RowPictureShape(tall: !(story.stocks ?? []).isEmpty))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

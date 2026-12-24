@@ -240,14 +240,9 @@ struct SectionCover: View {
         }
     }
 
-    // The picture, the headline of the day and one paragraph.
-    @ViewBuilder private var leadCard: some View {
-        if LayoutStyle.isBig { bigLead } else { classicLead }
-    }
-
-    /// The new layouts: the briefing's picture as a big tile with the day's headline on it, the
-    /// play button in its top corner.
-    private var bigLead: some View {
+    /// The briefing's picture as a big tile with the day's headline on it, the play button in its
+    /// top corner.
+    private var leadCard: some View {
         NavigationLink(value: lead.map { StoryRoute(id: $0.id, sequence: sequence) }) {
             BigTile(story: lead, title: brief.title, text: NewsStore.paragraphs(brief.summary).first, picture: brief.imageURL,
                     label: topic.coverLabel + (brief.generated.map { " · \(Format.time($0))" } ?? ""),
@@ -260,50 +255,6 @@ struct SectionCover: View {
             BriefingListen(topic: topic, brief: brief, style: .bubble, artwork: brief.imageURL ?? lead?.imageURL)
                 .padding(14)
         }
-    }
-
-    private var classicLead: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let style = BriefingListen.style(for: topic)
-            ZStack(alignment: style == .bubble ? .bottomTrailing : .bottomLeading) {
-                NavigationLink(value: lead.map { StoryRoute(id: $0.id, sequence: sequence) }) {
-                    StoryImage(story: lead, url: brief.imageURL).frame(height: Design.briefingImage)
-                }
-                .buttonStyle(PressStyle())
-                .disabled(lead == nil)
-                .storyZoomSource(lead?.id)
-                // listen: each section tries a different design for now
-                if style == .pill {
-                    BriefingListen(topic: topic, brief: brief, style: .pill, artwork: brief.imageURL ?? lead?.imageURL).padding(12)
-                } else if style == .bubble {
-                    BriefingListen(topic: topic, brief: brief, style: .bubble, artwork: brief.imageURL ?? lead?.imageURL)
-                        .padding(.trailing, 14)
-                        .offset(y: 38)
-                }
-            }
-            .zIndex(1)
-            if style == .bar || style == .player {
-                BriefingListen(topic: topic, brief: brief, style: style, artwork: brief.imageURL ?? lead?.imageURL)
-                    .padding(.horizontal, 14)
-                    .padding(.top, 14)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Circle().fill(Theme.accent).frame(width: 7, height: 7)
-                    Text(topic.coverLabel + (brief.generated.map { " · \(Format.time($0))" } ?? "")).scoutLabel()
-                }
-                Text(brief.title).font(Theme.headline(22, weight: .bold)).foregroundStyle(Theme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let first = NewsStore.paragraphs(brief.summary).first {
-                    Text(first).font(.system(size: 15)).lineSpacing(2).foregroundStyle(Theme.text.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(18)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     /// The rest of the day in short pieces: a label in the accent, a sentence or two, and the story

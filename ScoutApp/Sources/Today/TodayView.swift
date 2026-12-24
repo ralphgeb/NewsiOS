@@ -453,90 +453,23 @@ struct TodayLead: View {
     let sequence: [String]
 
     var body: some View {
-        if LayoutStyle.isBig {
-            // the new layouts: the lead as a big tile, the audio briefing on its own card under it
-            VStack(spacing: 10) {
-                NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
-                    BigTile(story: page.cover, title: page.title, number: 1, label: page.cover.map { leadLine($0) },
-                            height: Design.leadImage, headline: 30)
-                }
-                .buttonStyle(PressStyle())
-                .disabled(page.cover == nil)
-                .storyZoomSource(page.cover?.id)
-                PlayMyBriefings(embedded: true)
-                    .padding(.vertical, 2)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        // the lead as a big tile, the audio briefing on its own card under it
+        VStack(spacing: 10) {
+            NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
+                BigTile(story: page.cover, title: page.title, number: 1, label: page.cover.map { leadLine($0) },
+                        height: Design.leadImage, headline: 30)
             }
-        } else {
-            classic
+            .buttonStyle(PressStyle())
+            .disabled(page.cover == nil)
+            .storyZoomSource(page.cover?.id)
+            PlayMyBriefings(embedded: true)
+                .padding(.vertical, 2)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
     }
 
     private func leadLine(_ s: Story) -> String {
         "Top story · \(s.outletName)" + (s.outletCount > 1 ? " +\(s.outletCount - 1)" : "") + " · \(Format.ago(s.published))"
-    }
-
-    private var classic: some View {
-        VStack(spacing: 0) {
-            NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
-                StoryImage(story: page.cover)
-                    .frame(height: Design.leadImage)
-                    .overlay {
-                        LinearGradient(stops: [.init(color: .black.opacity(0.28), location: 0),
-                                               .init(color: .black.opacity(0), location: 0.22),
-                                               .init(color: .black.opacity(0), location: 0.38),
-                                               .init(color: .black.opacity(0.85), location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .allowsHitTesting(false)
-                    }
-                    .overlay(alignment: .topLeading) {
-                        HStack(spacing: 6) {
-                            Text("1").font(Theme.number(12, weight: .bold))
-                                .frame(width: 20, height: 20)
-                                .background(.white, in: Circle())
-                                .foregroundStyle(Theme.accent)
-                            Text("Top story").font(.system(size: 11, weight: .heavy)).tracking(0.8).textCase(.uppercase)
-                        }
-                        .padding(.leading, 3).padding(.trailing, 10)
-                        .frame(height: 26)
-                        .background(Theme.accent, in: Capsule())
-                        .foregroundStyle(.white)
-                        .padding(14)
-                    }
-                    .overlay(alignment: .bottomLeading) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(page.title)
-                                .font(Theme.headline(26, weight: .heavy))
-                                .tracking(-0.4)
-                                .foregroundStyle(.white)
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(4)
-                                .minimumScaleFactor(0.8)
-                                .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-                            if let cover = page.cover {
-                                HStack(spacing: 4) {
-                                    Text(cover.outletName)
-                                    if cover.outletCount > 1 { Text("+\(cover.outletCount - 1)") }
-                                    Text("· \(Format.ago(cover.published))")
-                                }
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.78))
-                                .lineLimit(1)
-                            }
-                        }
-                        .padding(18)
-                    }
-            }
-            .buttonStyle(PressStyle())
-            .disabled(page.cover == nil)
-            .storyZoomSource(page.cover?.id)
-
-            PlayMyBriefings(embedded: true)
-                .padding(.vertical, 2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 }
 
@@ -610,41 +543,7 @@ struct NumberedHero: View {
     let text: String?
 
     var body: some View {
-        if LayoutStyle.isBig {
-            BigTile(story: story, title: title, text: text, number: number, height: Design.topImage, headline: 24)
-        } else {
-            classic
-        }
-    }
-
-    private var classic: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            StoryImage(story: story)
-                .frame(height: Design.topImage)
-                .overlay(alignment: .topLeading) {
-                    Text("\(number)")
-                        .font(Theme.number(15, weight: .bold))
-                        .frame(width: 30, height: 30)
-                        .background(Theme.card, in: Circle())
-                        .foregroundStyle(Theme.text)
-                        .padding(12)
-                }
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 6) {
-                    SourceLine(story: story)
-                    Text("· \(Format.ago(story.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
-                }
-                Text(title).font(Theme.headline(19)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
-                if let text, !text.isEmpty {
-                    Text(text).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(4)
-                }
-                TickerChips(story: story, limit: 4)
-            }
-            .padding(16)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        BigTile(story: story, title: title, text: text, number: number, height: Design.topImage, headline: 24)
     }
 }
 

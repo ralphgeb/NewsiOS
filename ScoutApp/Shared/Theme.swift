@@ -97,27 +97,19 @@ struct Ring: View {
 /// size below falls back to its original value.
 enum Design {
     static let bold = true
-    /// The TestFlight layouts (Layouts 1 to 3): big tiles with the headline on the picture. Never in the App Store build.
-    static var big: Bool {
-        #if APP_STORE
-        return true
-        #else
-        return UserDefaults.standard.string(forKey: "scout.layout") != "classic"
-        #endif
-    }
 
     /// Space between the cards and the screen's edges (was 20; half that).
     static var sideMargin: CGFloat { bold ? 10 : 20 }
     /// The square picture beside a story in a list.
-    static var thumbnail: CGFloat { big ? 116 : bold ? 108 : 86 }
+    static var thumbnail: CGFloat { bold ? 116 : 86 }
     /// The picture on a big story card.
-    static var heroImage: CGFloat { big ? 430 : bold ? 255 : 200 }
+    static var heroImage: CGFloat { bold ? 430 : 200 }
     /// The pictures on Today's top stories.
-    static var topImage: CGFloat { big ? 380 : bold ? 248 : 180 }
+    static var topImage: CGFloat { bold ? 380 : 180 }
     /// The picture over a section's briefing.
-    static var briefingImage: CGFloat { big ? 440 : bold ? 262 : 190 }
+    static var briefingImage: CGFloat { bold ? 440 : 190 }
     /// The lead story at the top of Today.
-    static var leadImage: CGFloat { big ? 500 : bold ? 330 : 280 }
+    static var leadImage: CGFloat { bold ? 475 : 280 }
 
     static func heavier(_ w: Font.Weight) -> Font.Weight {
         switch w {

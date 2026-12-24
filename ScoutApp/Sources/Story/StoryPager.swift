@@ -78,11 +78,11 @@ struct StoryPager: View {
         .scrollIndicators(.hidden)
         .scrollDisabled(list.count < 2)
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(LayoutStyle.isBig && !duo ? "" : story?.outletName ?? "Story")
+        .navigationTitle(duo ? story?.outletName ?? "Story" : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        // the new layouts: the buttons float over the picture, with no bar behind them
-        .toolbarBackground(LayoutStyle.isBig && !duo ? .hidden : .automatic, for: .navigationBar)
+        // the buttons float over the picture, with no bar behind them
+        .toolbarBackground(duo ? .automatic : .hidden, for: .navigationBar)
         // a story's own bottom bar (Read on, and the player) takes the tab bar's place: the tab
         // hides its bar while the story is open, and shows it again the moment you go back
         .onAppear { if !counted { counted = true; TabBarState.shared.storyPage(in: tab, open: true) } }
@@ -204,17 +204,17 @@ struct StoryDetailView: View {
     }
 
     @ViewBuilder private var narrow: some View {
-        if LayoutStyle.isBig, !duo, let s = store.story(id) { cover(s) } else { classic }
+        // the Duo keeps its own story page
+        if !duo, let s = store.story(id) { cover(s) } else { classic }
     }
 
-    /// The new layouts: the picture from the top of the screen, under the floating buttons, with
-    /// the headline on it.
+    /// The picture from the top of the screen, under the floating buttons, with the headline on it.
     private func cover(_ s: Story) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 StoryCover(story: s)
                 VStack(alignment: .leading, spacing: 14) {
-                    if LayoutStyle.current != .immersiveWide {
+                    Group {
                         HStack(spacing: 6) {
                             SourceLine(story: s)
                             if let credit = s.imageCredit {
