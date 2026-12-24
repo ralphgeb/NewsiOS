@@ -13,6 +13,8 @@ struct ScoutApp: App {
     @StateObject private var tube = TubeService()
     @StateObject private var stocks = StocksStore()
     @AppStorage("onboarded") private var onboarded = false
+    /// TestFlight's layout switch: a new layout rebuilds every page.
+    @AppStorage(LayoutStyle.key) private var layout = LayoutStyle.classic.rawValue
     private static let refreshID = "com.ralphgeb.scout.refresh"
 
     init() {
@@ -46,6 +48,7 @@ struct ScoutApp: App {
                         .transition(.opacity)
                 }
             }
+                .id(layout)
                 .environmentObject(store)
                 .environmentObject(look)
                 .environmentObject(weather)

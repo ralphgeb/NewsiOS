@@ -377,5 +377,14 @@ private struct RememberScroll18: ViewModifier {
                 // once the new page is in place, so it's tall enough to scroll to
                 DispatchQueue.main.async { position.scrollTo(y: y) }
             }
+            #if !APP_STORE
+            // screenshots only (-scoutScrollY 900): open the page scrolled down, once it has loaded
+            .task {
+                let y = UserDefaults.standard.double(forKey: "scoutScrollY")
+                guard y > 0 else { return }
+                try? await Task.sleep(for: .seconds(4))
+                position.scrollTo(y: y)
+            }
+            #endif
     }
 }

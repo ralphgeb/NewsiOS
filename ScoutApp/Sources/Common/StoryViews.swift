@@ -338,6 +338,14 @@ struct HeroCard: View {
     let story: Story
 
     var body: some View {
+        switch LayoutStyle.current {
+        case .immersive: ImmersiveCard(story: story)
+        case .magazine: MagazineCard(story: story)
+        case .classic: classic
+        }
+    }
+
+    private var classic: some View {
         VStack(alignment: .leading, spacing: 0) {
             StoryImage(story: story)
                 .frame(height: Design.heroImage)
@@ -411,6 +419,31 @@ struct StoryList: View {
     var locked = false
 
     var body: some View {
+        switch LayoutStyle.current {
+        case .classic: classic
+        default:
+            let layout = LayoutStyle.current
+            // the new layouts: every story its own picture card
+            VStack(spacing: 14) {
+                ForEach(Array(stories.enumerated()), id: \.element.id) { i, s in
+                    NavigationLink(value: StoryRoute(id: s.id, sequence: sequence)) {
+                        if layout == .immersive {
+                            // a tall card, then two shorter ones, so the page has a rhythm
+                            ImmersiveCard(story: s, height: i % 3 == 0 ? 360 : 270, headline: i % 3 == 0 ? 24 : 21)
+                        } else {
+                            MagazineRow(story: s)
+                        }
+                    }
+                    .buttonStyle(PressStyle())
+                    .storyZoomSource(s.id)
+                }
+            }
+            .locked(locked)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+    }
+
+    private var classic: some View {
         VStack(spacing: 0) {
             ForEach(stories) { s in
                 NavigationLink(value: StoryRoute(id: s.id, sequence: sequence)) { StoryRow(story: s) }

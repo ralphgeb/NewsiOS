@@ -78,9 +78,11 @@ struct StoryPager: View {
         .scrollIndicators(.hidden)
         .scrollDisabled(list.count < 2)
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(story?.outletName ?? "Story")
+        .navigationTitle(LayoutStyle.isBig && !duo ? "" : story?.outletName ?? "Story")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        // the new layouts: the buttons float over the picture, with no bar behind them
+        .toolbarBackground(LayoutStyle.isBig && !duo ? .hidden : .automatic, for: .navigationBar)
         // a story's own bottom bar (Read on, and the player) takes the tab bar's place: the tab
         // hides its bar while the story is open, and shows it again the moment you go back
         .onAppear { if !counted { counted = true; TabBarState.shared.storyPage(in: tab, open: true) } }
@@ -200,7 +202,53 @@ struct StoryDetailView: View {
         }
     }
 
-    private var narrow: some View {
+    @ViewBuilder private var narrow: some View {
+        if LayoutStyle.isBig, let s = store.story(id) { cover(s, layout: LayoutStyle.current) } else { classic }
+    }
+
+    /// The new layouts: the picture from the top of the screen, under the floating buttons.
+    private func cover(_ s: Story, layout: LayoutStyle) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                StoryCover(story: s, layout: layout)
+                VStack(alignment: .leading, spacing: 14) {
+                    if layout == .magazine {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 6) {
+                                SourceLine(story: s)
+                                Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                            }
+                            Text(s.title)
+                                .font(.system(size: 30, weight: .semibold, design: .serif))
+                                .foregroundStyle(Theme.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, 4)
+                        .padding(.top, -96)
+                    } else {
+                        HStack(spacing: 6) {
+                            SourceLine(story: s)
+                            Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                        }
+                        .padding(.horizontal, 4)
+                    }
+                    summaryCard(s)
+                    if !(s.stocks ?? []).isEmpty || !(s.marketTake ?? "").isEmpty { MarketImpactCard(story: s) }
+                    coverage(s)
+                    if let next { upNext(next) }
+                    Text("Summary, odds and market effects are written by AI and can be wrong. Not financial advice.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.tertiary)
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, 24)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+        .scrollIndicators(.hidden)
+    }
+
+    private var classic: some View {
         ScrollView {
             if let s = store.story(id) {
                 VStack(alignment: .leading, spacing: 14) {
