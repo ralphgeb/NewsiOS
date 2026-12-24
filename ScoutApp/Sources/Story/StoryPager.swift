@@ -203,32 +203,22 @@ struct StoryDetailView: View {
     }
 
     @ViewBuilder private var narrow: some View {
-        if LayoutStyle.isBig, let s = store.story(id) { cover(s, layout: LayoutStyle.current) } else { classic }
+        if LayoutStyle.isBig, let s = store.story(id) { cover(s) } else { classic }
     }
 
-    /// The new layouts: the picture from the top of the screen, under the floating buttons.
-    private func cover(_ s: Story, layout: LayoutStyle) -> some View {
+    /// The new layouts: the picture from the top of the screen, under the floating buttons, with
+    /// the headline on it.
+    private func cover(_ s: Story) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                StoryCover(story: s, layout: layout)
+                StoryCover(story: s)
                 VStack(alignment: .leading, spacing: 14) {
-                    if layout == .magazine {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 6) {
-                                SourceLine(story: s)
-                                Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
-                            }
-                            Text(s.title)
-                                .font(.system(size: 30, weight: .semibold, design: .serif))
-                                .foregroundStyle(Theme.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.horizontal, 4)
-                        .padding(.top, -96)
-                    } else {
+                    if LayoutStyle.current != .immersiveWide {
                         HStack(spacing: 6) {
                             SourceLine(story: s)
-                            Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                            if let credit = s.imageCredit {
+                                Text("· Image: \(credit)").font(.system(size: 12)).foregroundStyle(Theme.tertiary).lineLimit(1)
+                            }
                         }
                         .padding(.horizontal, 4)
                     }
@@ -254,32 +244,9 @@ struct StoryDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if s.imageURL != nil {
                         StoryImage(story: s)
-                            .frame(height: Design.bigger ? 440 : 250)
-                            .overlay {
-                                // Layout 1: the headline on the picture, in Scout's own type
-                                if Design.bigger {
-                                    PictureShade(top: 0.15, bottom: 0.85, from: 0.4)
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        Spacer()
-                                        HStack(spacing: 4) {
-                                            Text(s.outletName)
-                                            if s.outletCount > 1 { Text("+\(s.outletCount - 1)") }
-                                            Text("· \(Format.ago(s.published))")
-                                        }
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(.white.opacity(0.8))
-                                        Text(s.title)
-                                            .font(Theme.headline(28, weight: .bold))
-                                            .foregroundStyle(.white)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                            .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(20)
-                                }
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: Design.bigger ? 28 : 22, style: .continuous))
-                            .overlay(alignment: Design.bigger ? .topTrailing : .bottomTrailing) {
+                            .frame(height: 250)
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .overlay(alignment: .bottomTrailing) {
                                 if let credit = s.imageCredit {
                                     Text("Image: \(credit)")
                                         .font(.system(size: 10, weight: .semibold))
@@ -290,7 +257,7 @@ struct StoryDetailView: View {
                                 }
                             }
                     }
-                    head(s, title: !(Design.bigger && s.imageURL != nil))
+                    head(s)
                     summaryCard(s)
                     if !(s.stocks ?? []).isEmpty || !(s.marketTake ?? "").isEmpty { MarketImpactCard(story: s) }
                     coverage(s)
@@ -311,7 +278,7 @@ struct StoryDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 24)
                 }
-                .padding(.horizontal, Design.bigger ? 12 : 20)
+                .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             } else {

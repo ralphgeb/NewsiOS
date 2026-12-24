@@ -339,9 +339,8 @@ struct HeroCard: View {
 
     var body: some View {
         switch LayoutStyle.current {
-        case .immersive: ImmersiveCard(story: story)
-        case .magazine: MagazineCard(story: story)
-        case .classic, .bigger: classic
+        case .classic: classic
+        default: BigTile(story: story, title: story.title, text: story.summary, height: Design.heroImage)
         }
     }
 
@@ -352,7 +351,7 @@ struct HeroCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 SourceLine(story: story)
                 Text(story.title)
-                    .font(Theme.headline(Design.bigger ? 23 : 21))
+                    .font(Theme.headline(21))
                     .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if let summary = story.summary, !summary.isEmpty {
@@ -390,7 +389,7 @@ struct StoryRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 SourceLine(story: story)
                 Text(story.title)
-                    .font(Theme.headline(Design.bigger ? 17.5 : 16))
+                    .font(Theme.headline(Design.big ? 16.5 : 16))
                     .foregroundStyle(Theme.text)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -418,30 +417,8 @@ struct StoryList: View {
     /// Under the paywall preview: one veil and one lock for the whole card.
     var locked = false
 
-    var body: some View {
-        switch LayoutStyle.current {
-        case .classic, .bigger: classic
-        default:
-            let layout = LayoutStyle.current
-            // the new layouts: every story its own picture card
-            VStack(spacing: 14) {
-                ForEach(Array(stories.enumerated()), id: \.element.id) { i, s in
-                    NavigationLink(value: StoryRoute(id: s.id, sequence: sequence)) {
-                        if layout == .immersive {
-                            // a tall card, then two shorter ones, so the page has a rhythm
-                            ImmersiveCard(story: s, height: i % 3 == 0 ? 360 : 270, headline: i % 3 == 0 ? 24 : 21)
-                        } else {
-                            MagazineRow(story: s)
-                        }
-                    }
-                    .buttonStyle(PressStyle())
-                    .storyZoomSource(s.id)
-                }
-            }
-            .locked(locked)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-    }
+    // the rows stay Scout's own in every layout: the headline beside a picture
+    var body: some View { classic }
 
     private var classic: some View {
         VStack(spacing: 0) {

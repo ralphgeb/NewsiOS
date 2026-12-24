@@ -2,16 +2,19 @@ import SwiftUI
 
 /// Ways the app can look, to try out in TestFlight. Classic is Scout as it ships; the App Store
 /// build always uses it. Changing the layout rebuilds the app's pages (see ScoutApp).
+///
+/// All three new layouts follow one rule: big tiles (briefing covers, big story cards, Today's
+/// lead and top stories) carry the headline on the picture; the smaller story rows stay as they
+/// were (headline beside a picture); every story opens on a big picture with its headline on it.
 enum LayoutStyle: String, CaseIterable, Identifiable {
     /// Scout as it is.
     case classic
-    /// Layout 1: Scout's own look, a size bigger: bigger pictures and headlines everywhere, and a
-    /// story opening on a tall picture with its headline on it.
-    case bigger
-    /// Layout 1: tall pictures with the headline set on them, stories opening on a full-screen picture.
+    /// Layout 1: big tiles are tall pictures with the headline and a line of summary on them.
     case immersive
-    /// Layout 2: big picture cards with a serif headline on the picture and the key points under it.
-    case magazine
+    /// Layout 2: the headline on the picture, the summary and details under it on the card.
+    case immersiveCard = "immersive2"
+    /// Layout 3: big tiles run edge to edge, the full width of the screen, with square corners.
+    case immersiveWide = "immersive3"
 
     static let key = "scout.layout"
     var id: String { rawValue }
@@ -19,18 +22,18 @@ enum LayoutStyle: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .classic: return "Classic"
-        case .bigger: return "Layout 1 · Scout, bigger"
-        case .immersive: return "Layout 2 · Immersive"
-        case .magazine: return "Layout 3 · Magazine"
+        case .immersive: return "Layout 1 · Immersive"
+        case .immersiveCard: return "Layout 2 · Immersive, with summary"
+        case .immersiveWide: return "Layout 3 · Immersive, edge to edge"
         }
     }
 
     var note: String {
         switch self {
         case .classic: return "Scout as it is in the App Store."
-        case .bigger: return "Scout's own look a size up: bigger pictures and headlines, stories open on a tall picture."
-        case .immersive: return "Tall pictures with the headline on them; stories open on a full-screen picture."
-        case .magazine: return "Big picture cards, serif headlines and the key points as bullets."
+        case .immersive: return "Big tiles are tall pictures with the headline and summary on them; stories open full screen."
+        case .immersiveCard: return "The headline on the picture, the summary under it on the card; stories open full screen."
+        case .immersiveWide: return "Big tiles run the full width of the screen; stories open on a picture that melts into the page."
         }
     }
 
@@ -42,8 +45,8 @@ enum LayoutStyle: String, CaseIterable, Identifiable {
         #endif
     }
 
-    /// Layouts 2 and 3: stories open on a full-screen picture under floating buttons.
-    static var isBig: Bool { current == .immersive || current == .magazine }
+    /// Any of the new layouts.
+    static var isBig: Bool { current != .classic }
 }
 
 // MARK: - Pieces the new layouts share
@@ -64,7 +67,7 @@ struct PictureShade: View {
     }
 }
 
-/// "4H AGO · 12 SOURCES": the small line over a headline set on a picture.
+/// "⚡ 4H AGO · 12 SOURCES": the small line over a headline set on a picture.
 struct PictureKicker: View {
     let story: Story
 
@@ -72,7 +75,7 @@ struct PictureKicker: View {
         HStack(spacing: 5) {
             Image(systemName: "bolt.fill").font(.system(size: 10, weight: .bold))
             Text(Format.ago(story.published).uppercased())
-            if story.outletCount > 1 { Text("· \(story.outletCount) sources".uppercased()) } else { Text("· \(story.outletName)".uppercased()) }
+            Text(story.outletCount > 1 ? "· \(story.outletCount) SOURCES" : "· \(story.outletName.uppercased())")
         }
         .font(.system(size: 11, weight: .semibold))
         .tracking(0.6)
@@ -81,193 +84,167 @@ struct PictureKicker: View {
     }
 }
 
-extension LayoutStyle {
-    /// A headline set on a picture.
-    func pictureHeadline(_ size: CGFloat) -> Font {
-        self == .magazine ? .system(size: size, weight: .semibold, design: .serif) : .system(size: size, weight: .heavy)
+/// A number in a circle, for Today's numbered top stories.
+struct TileNumber: View {
+    let number: Int
+
+    var body: some View {
+        Text("\(number)")
+            .font(Theme.number(15, weight: .bold))
+            .frame(width: 30, height: 30)
+            .background(.white, in: Circle())
+            .foregroundStyle(.black)
     }
 }
 
-/// Layout 1's story card: one tall picture, the headline and a line of summary on it.
-struct ImmersiveCard: View {
-    let story: Story
+extension View {
+    /// Layout 3: the tile runs edge to edge (out through the page's side margins), square-cornered.
+    @ViewBuilder func tileShape(radius: CGFloat = 28) -> some View {
+        if LayoutStyle.current == .immersiveWide {
+            self.padding(.horizontal, -Design.sideMargin)
+        } else {
+            self.clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        }
+    }
+}
+
+/// A big tile in the new layouts: the picture with the headline on it, and in Layout 2 the summary
+/// and details under it on the card.
+struct BigTile: View {
+    let story: Story?
+    /// The headline (the briefing's own, when it has one).
+    var title: String
+    var text: String? = nil
+    var picture: URL? = nil
+    var number: Int? = nil
+    /// A small line over the headline in place of the story's time and sources.
+    var label: String? = nil
     var height: CGFloat = 430
-    var headline: CGFloat = 26
+    var headline: CGFloat = 27
+    /// Room kept clear on the right of the headline (for a play button sitting there).
+    var trailingRoom: CGFloat = 0
+
+    private var layout: LayoutStyle { LayoutStyle.current }
+    private var underneath: Bool { layout == .immersiveCard }
 
     var body: some View {
-        StoryImage(story: story)
-            .frame(height: height)
+        VStack(alignment: .leading, spacing: 0) {
+            picturePart
+            if underneath { details.padding(18) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(underneath ? Theme.card : Color.clear)
+        .tileShape()
+        .shadow(color: .black.opacity(layout == .immersiveWide ? 0 : 0.12), radius: 14, y: 6)
+    }
+
+    private var picturePart: some View {
+        StoryImage(story: story, url: picture)
+            .frame(height: underneath ? height * 0.82 : height)
             .frame(maxWidth: .infinity)
-            .overlay { PictureShade() }
+            .overlay { PictureShade(bottom: underneath ? 0.78 : 0.9, from: underneath ? 0.45 : 0.32) }
+            .overlay(alignment: .topLeading) {
+                if let number { TileNumber(number: number).padding(14) }
+            }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
-                    PictureKicker(story: story)
-                    Text(story.title)
-                        .font(LayoutStyle.immersive.pictureHeadline(headline))
+                    if let label {
+                        Text(label.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.6)
+                            .foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                    } else if let story {
+                        PictureKicker(story: story)
+                    }
+                    Text(title)
+                        .font(Theme.headline(headline, weight: .heavy))
                         .tracking(-0.3)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
                         .lineLimit(5)
                         .minimumScaleFactor(0.85)
                         .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
-                    if let summary = story.summary, !summary.isEmpty, height > 300 {
-                        Text(summary)
+                    if !underneath, let text, !text.isEmpty {
+                        Text(text)
                             .font(.system(size: 15))
                             .foregroundStyle(.white.opacity(0.82))
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
-                    if !(story.stocks ?? []).isEmpty { TickerChips(story: story).environment(\.colorScheme, .dark) }
                 }
-                .padding(20)
+                .padding(.leading, layout == .immersiveWide ? 20 + Design.sideMargin : 20)
+                .padding(.trailing, 20 + trailingRoom)
+                .padding(.bottom, 20)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+            .clipped()
     }
-}
 
-/// Layout 2's story card: a tall picture with a serif headline on it, then the key points.
-struct MagazineCard: View {
-    let story: Story
-    var height: CGFloat = 400
-    var points = 3
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            StoryImage(story: story)
-                .frame(height: height)
-                .frame(maxWidth: .infinity)
-                .overlay { PictureShade(top: 0.2, bottom: 0.8, from: 0.45) }
-                .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(story.outletName.uppercased())
-                            .font(.system(size: 11, weight: .bold)).tracking(0.8)
-                            .foregroundStyle(.white.opacity(0.8))
-                        Text(story.title)
-                            .font(LayoutStyle.magazine.pictureHeadline(27))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(4)
-                            .minimumScaleFactor(0.85)
-                            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
-                    }
-                    .padding(20)
-                }
-                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous))
-            let list = Array((story.keyPoints ?? []).prefix(points))
-            VStack(alignment: .leading, spacing: 10) {
-                if list.isEmpty, let summary = story.summary {
-                    Text(summary).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(4)
-                }
-                ForEach(list, id: \.self) { p in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Circle().fill(Theme.accent).frame(width: 6, height: 6).offset(y: -2)
-                        Text(p).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.88))
-                            .lineLimit(3).multilineTextAlignment(.leading)
-                    }
-                }
-                HStack(spacing: 6) {
-                    Text(Format.ago(story.published) + (story.outletCount > 1 ? " · \(story.outletCount) sources" : ""))
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
-                    TickerChips(story: story)
-                }
-            }
-            .padding(18)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-    }
-}
-
-/// Layout 2's list story: a wide picture on top, a serif headline and a line of summary under it.
-struct MagazineRow: View {
-    let story: Story
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            StoryImage(story: story)
-                .frame(height: 220)
-                .frame(maxWidth: .infinity)
-                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22, style: .continuous))
-            VStack(alignment: .leading, spacing: 7) {
-                SourceLine(story: story)
-                Text(story.title)
-                    .font(.system(size: 21, weight: .semibold, design: .serif))
-                    .foregroundStyle(Theme.text)
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let text, !text.isEmpty {
+                Text(text).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(3)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let summary = story.summary, !summary.isEmpty {
-                    Text(summary).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(2)
-                }
+            }
+            if let story {
                 HStack(spacing: 6) {
-                    Text(Format.ago(story.published)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                    SourceLine(story: story)
                     TickerChips(story: story)
                 }
             }
-            .padding(16)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
-/// The top of a story in the new layouts: the picture from the very top of the screen, under the
-/// floating back, play and menu buttons. Layout 1 sets the headline on the picture; Layout 2 lets
-/// the picture fade into the page with the headline under it.
+/// The top of an opened story in the new layouts: the picture from the very top of the screen,
+/// under the floating back, play and menu buttons, with the headline on it. Layout 3 lets the
+/// picture melt into the page and sets the headline on the melt.
 struct StoryCover: View {
     let story: Story
-    let layout: LayoutStyle
 
     var body: some View {
-        let height: CGFloat = layout == .immersive ? 520 : 440
+        let melt = LayoutStyle.current == .immersiveWide
+        let height: CGFloat = melt ? 540 : 560
         ZStack(alignment: .bottomLeading) {
             if story.imageURL != nil {
                 StoryImage(story: story).frame(height: height).frame(maxWidth: .infinity)
             } else {
                 Theme.track.frame(height: height)
             }
-            if layout == .immersive {
-                PictureShade(top: 0.45, bottom: 0.92, from: 0.3)
-                VStack(alignment: .leading, spacing: 10) {
-                    PictureKicker(story: story)
-                    Text(story.title)
-                        .font(layout.pictureHeadline(30))
-                        .tracking(-0.4)
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
-                    if let summary = story.summary, !summary.isEmpty {
-                        Text(summary.split(separator: ".").first.map { String($0) + "." } ?? summary)
-                            .font(.system(size: 16)).foregroundStyle(.white.opacity(0.82))
-                            .lineLimit(3)
-                    }
-                }
-                .padding(.horizontal, 22)
-                .padding(.bottom, 24)
-            } else {
-                // the picture melts into the page
+            if melt {
                 LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0),
                                        .init(color: .clear, location: 0.2)],
                                startPoint: .top, endPoint: .bottom)
-                LinearGradient(colors: [.clear, Theme.background], startPoint: .center, endPoint: .bottom)
+                LinearGradient(stops: [.init(color: .clear, location: 0.35),
+                                       .init(color: Theme.background.opacity(0.85), location: 0.72),
+                                       .init(color: Theme.background, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            } else {
+                PictureShade(top: 0.45, bottom: 0.92, from: 0.3)
             }
+            VStack(alignment: .leading, spacing: 10) {
+                if melt {
+                    HStack(spacing: 6) {
+                        SourceLine(story: story)
+                        Text("· \(Format.ago(story.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                    }
+                } else {
+                    PictureKicker(story: story)
+                }
+                Text(story.title)
+                    .font(Theme.headline(30, weight: .heavy))
+                    .tracking(-0.4)
+                    .foregroundStyle(melt ? Theme.text : .white)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: .black.opacity(melt ? 0 : 0.3), radius: 8, y: 2)
+                if !melt, let summary = story.summary, !summary.isEmpty {
+                    Text(summary.split(separator: ".").first.map { String($0) + "." } ?? summary)
+                        .font(.system(size: 16)).foregroundStyle(.white.opacity(0.82))
+                        .lineLimit(3)
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.bottom, melt ? 6 : 24)
         }
         .frame(height: height)
         .clipped()
-        .overlay(alignment: .bottomTrailing) {
-            if let credit = story.imageCredit, layout == .magazine {
-                Text("Image: \(credit)")
-                    .font(.system(size: 10, weight: .semibold))
-                    .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(.black.opacity(0.5), in: Capsule())
-                    .foregroundStyle(.white)
-                    .padding(.trailing, 14).padding(.bottom, 70)
-            }
-        }
     }
 }

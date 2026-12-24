@@ -241,7 +241,28 @@ struct SectionCover: View {
     }
 
     // The picture, the headline of the day and one paragraph.
-    private var leadCard: some View {
+    @ViewBuilder private var leadCard: some View {
+        if LayoutStyle.isBig { bigLead } else { classicLead }
+    }
+
+    /// The new layouts: the briefing's picture as a big tile with the day's headline on it, the
+    /// play button in its top corner.
+    private var bigLead: some View {
+        NavigationLink(value: lead.map { StoryRoute(id: $0.id, sequence: sequence) }) {
+            BigTile(story: lead, title: brief.title, text: NewsStore.paragraphs(brief.summary).first, picture: brief.imageURL,
+                    label: topic.coverLabel + (brief.generated.map { " · \(Format.time($0))" } ?? ""),
+                    height: Design.briefingImage, headline: 28)
+        }
+        .buttonStyle(PressStyle())
+        .disabled(lead == nil)
+        .storyZoomSource(lead?.id)
+        .overlay(alignment: .topTrailing) {
+            BriefingListen(topic: topic, brief: brief, style: .bubble, artwork: brief.imageURL ?? lead?.imageURL)
+                .padding(14)
+        }
+    }
+
+    private var classicLead: some View {
         VStack(alignment: .leading, spacing: 0) {
             let style = BriefingListen.style(for: topic)
             ZStack(alignment: style == .bubble ? .bottomTrailing : .bottomLeading) {

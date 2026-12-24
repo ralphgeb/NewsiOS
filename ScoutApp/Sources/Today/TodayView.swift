@@ -453,6 +453,30 @@ struct TodayLead: View {
     let sequence: [String]
 
     var body: some View {
+        if LayoutStyle.isBig {
+            // the new layouts: the lead as a big tile, the audio briefing on its own card under it
+            VStack(spacing: 10) {
+                NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
+                    BigTile(story: page.cover, title: page.title, number: 1, label: page.cover.map { leadLine($0) },
+                            height: Design.leadImage, headline: 30)
+                }
+                .buttonStyle(PressStyle())
+                .disabled(page.cover == nil)
+                .storyZoomSource(page.cover?.id)
+                PlayMyBriefings(embedded: true)
+                    .padding(.vertical, 2)
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+        } else {
+            classic
+        }
+    }
+
+    private func leadLine(_ s: Story) -> String {
+        "Top story · \(s.outletName)" + (s.outletCount > 1 ? " +\(s.outletCount - 1)" : "") + " · \(Format.ago(s.published))"
+    }
+
+    private var classic: some View {
         VStack(spacing: 0) {
             NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
                 StoryImage(story: page.cover)
@@ -586,6 +610,14 @@ struct NumberedHero: View {
     let text: String?
 
     var body: some View {
+        if LayoutStyle.isBig {
+            BigTile(story: story, title: title, text: text, number: number, height: Design.topImage, headline: 24)
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         VStack(alignment: .leading, spacing: 0) {
             StoryImage(story: story)
                 .frame(height: Design.topImage)
