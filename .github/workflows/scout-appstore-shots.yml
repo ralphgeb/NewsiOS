@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   shots:
-    runs-on: xcode-27
+    runs-on: ${{ vars.SCOUT_RUNNER || 'xcode-27' }}
+    # set the repository variable SCOUT_RUNNER to self-hosted to build on your own Mac
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -30,13 +31,13 @@ jobs:
             n=$(echo "$v" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')
             if [ "$n" -gt "$bestv" ]; then best=$real; bestv=$n; fi
           done
-          [ -n "$best" ] && sudo xcode-select -s "$best/Contents/Developer"
+          [ -n "$best" ] && { export DEVELOPER_DIR="$best/Contents/Developer"; echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"; }
           xcodebuild -version
 
       - name: Build for the simulator, everything unlocked
         working-directory: ScoutApp
         run: |
-          brew install xcodegen
+          command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
           set -o pipefail
           xcodebuild build -project Scout.xcodeproj -scheme Scout -configuration Debug \

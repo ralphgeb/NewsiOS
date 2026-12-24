@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: xcode-27   # Xcode 27 (iOS 27 SDK): the iPhone Duo's full screen
+    runs-on: ${{ vars.SCOUT_RUNNER || 'xcode-27' }}   # Xcode 27 (iOS 27 SDK): the iPhone Duo's full screen
+    # set the repository variable SCOUT_RUNNER to self-hosted to build on your own Mac
     timeout-minutes: 40
     defaults:
       run:
@@ -29,12 +30,12 @@ jobs:
             n=$(echo "$v" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')
             if [ -n "$v" ] && [ "$n" -gt "$bestv" ]; then best=$x; bestv=$n; fi
           done
-          if [ -n "$best" ]; then sudo xcode-select -s "$best/Contents/Developer"; fi
+          if [ -n "$best" ]; then { export DEVELOPER_DIR="$best/Contents/Developer"; echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"; }; fi
           xcodebuild -version
 
       - name: Generate Xcode project (XcodeGen)
         run: |
-          brew install xcodegen
+          command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
 
       - name: Build for the simulator

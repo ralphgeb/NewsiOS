@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: xcode-27   # Xcode 27 (iOS 27 SDK): needed for the iPhone Duo's full screen
+    runs-on: ${{ vars.SCOUT_RUNNER || 'xcode-27' }}   # Xcode 27 (iOS 27 SDK): needed for the iPhone Duo's full screen
+    # set the repository variable SCOUT_RUNNER to self-hosted to build on your own Mac
     timeout-minutes: 45
     defaults:
       run:
@@ -81,13 +82,13 @@ jobs:
             if [ "$n" -gt "$bestv" ]; then best=$real; bestv=$n; fi
           done
           [ -n "$best" ] || { echo "::error::No released Xcode found on this runner"; exit 1; }
-          sudo xcode-select -s "$best/Contents/Developer"
+          { export DEVELOPER_DIR="$best/Contents/Developer"; echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"; }
           xcodebuild -version; swift --version
           echo "::notice::Using $(xcodebuild -version | head -1) / $(swift --version 2>&1 | head -1)"
 
       - name: Generate Xcode project (XcodeGen)
         run: |
-          brew install xcodegen
+          command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
 
       - name: Archive (Xcode creates and signs with Apple-managed certificates)
