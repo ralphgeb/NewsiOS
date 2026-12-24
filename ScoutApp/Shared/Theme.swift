@@ -100,9 +100,9 @@ enum Design {
     /// The TestFlight layouts (Layouts 1 to 3): big tiles with the headline on the picture. Never in the App Store build.
     static var big: Bool {
         #if APP_STORE
-        return false
+        return true
         #else
-        return UserDefaults.standard.string(forKey: "scout.layout").map { $0 != "classic" } ?? false
+        return UserDefaults.standard.string(forKey: "scout.layout") != "classic"
         #endif
     }
 

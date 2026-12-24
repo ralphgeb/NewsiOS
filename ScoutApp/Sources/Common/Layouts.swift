@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Ways the app can look, to try out in TestFlight. Classic is Scout as it ships; the App Store
-/// build always uses it. Changing the layout rebuilds the app's pages (see ScoutApp).
+/// Ways the app can look. Layout 2 (Immersive, with summary) is Scout's look, and the only one in
+/// the App Store build; TestFlight can switch to the others to compare. Changing the layout
+/// rebuilds the app's pages (see ScoutApp).
 ///
 /// All three new layouts follow one rule: big tiles (briefing covers, big story cards, Today's
 /// lead and top stories) carry the headline on the picture; the smaller story rows stay as they
@@ -30,18 +31,21 @@ enum LayoutStyle: String, CaseIterable, Identifiable {
 
     var note: String {
         switch self {
-        case .classic: return "Scout as it is in the App Store."
+        case .classic: return "Scout's first look: smaller pictures, headlines under them."
         case .immersive: return "Big tiles are tall pictures with the headline and summary on them; stories open full screen."
-        case .immersiveCard: return "The headline on the picture, the summary under it on the card; stories open full screen."
+        case .immersiveCard: return "Scout's look (as in the App Store): the headline on the picture, the summary under it on the card; stories open full screen."
         case .immersiveWide: return "Big tiles run the full width of the screen; stories open on a picture that melts into the page."
         }
     }
 
+    /// Scout's look.
+    static let standard = LayoutStyle.immersiveCard
+
     static var current: LayoutStyle {
         #if APP_STORE
-        return .classic
+        return standard
         #else
-        return LayoutStyle(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .classic
+        return LayoutStyle(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? standard
         #endif
     }
 

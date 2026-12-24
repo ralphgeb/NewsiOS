@@ -166,6 +166,7 @@ struct StoryDetailView: View {
     var onPick: (String) -> Void = { _ in }
     @Environment(\.scoutWide) private var wide
     @Environment(\.duoInner) private var duoInner
+    @Environment(\.scoutDuo) private var duo
 
     var body: some View {
         if wide || duoInner, let s = store.story(id) {
@@ -203,7 +204,7 @@ struct StoryDetailView: View {
     }
 
     @ViewBuilder private var narrow: some View {
-        if LayoutStyle.isBig, let s = store.story(id) { cover(s) } else { classic }
+        if LayoutStyle.isBig, !duo, let s = store.story(id) { cover(s) } else { classic }
     }
 
     /// The new layouts: the picture from the top of the screen, under the floating buttons, with
