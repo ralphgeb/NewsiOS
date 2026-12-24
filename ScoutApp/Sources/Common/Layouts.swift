@@ -5,6 +5,9 @@ import SwiftUI
 enum LayoutStyle: String, CaseIterable, Identifiable {
     /// Scout as it is.
     case classic
+    /// Layout 1: Scout's own look, a size bigger: bigger pictures and headlines everywhere, and a
+    /// story opening on a tall picture with its headline on it.
+    case bigger
     /// Layout 1: tall pictures with the headline set on them, stories opening on a full-screen picture.
     case immersive
     /// Layout 2: big picture cards with a serif headline on the picture and the key points under it.
@@ -16,14 +19,16 @@ enum LayoutStyle: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .classic: return "Classic"
-        case .immersive: return "Layout 1 · Immersive"
-        case .magazine: return "Layout 2 · Magazine"
+        case .bigger: return "Layout 1 · Scout, bigger"
+        case .immersive: return "Layout 2 · Immersive"
+        case .magazine: return "Layout 3 · Magazine"
         }
     }
 
     var note: String {
         switch self {
         case .classic: return "Scout as it is in the App Store."
+        case .bigger: return "Scout's own look a size up: bigger pictures and headlines, stories open on a tall picture."
         case .immersive: return "Tall pictures with the headline on them; stories open on a full-screen picture."
         case .magazine: return "Big picture cards, serif headlines and the key points as bullets."
         }
@@ -37,8 +42,8 @@ enum LayoutStyle: String, CaseIterable, Identifiable {
         #endif
     }
 
-    /// Any of the new, picture-led layouts.
-    static var isBig: Bool { current != .classic }
+    /// Layouts 2 and 3: stories open on a full-screen picture under floating buttons.
+    static var isBig: Bool { current == .immersive || current == .magazine }
 }
 
 // MARK: - Pieces the new layouts share

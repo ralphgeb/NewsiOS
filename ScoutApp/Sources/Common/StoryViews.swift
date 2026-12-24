@@ -341,7 +341,7 @@ struct HeroCard: View {
         switch LayoutStyle.current {
         case .immersive: ImmersiveCard(story: story)
         case .magazine: MagazineCard(story: story)
-        case .classic: classic
+        case .classic, .bigger: classic
         }
     }
 
@@ -352,7 +352,7 @@ struct HeroCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 SourceLine(story: story)
                 Text(story.title)
-                    .font(Theme.headline(21))
+                    .font(Theme.headline(Design.bigger ? 23 : 21))
                     .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if let summary = story.summary, !summary.isEmpty {
@@ -390,7 +390,7 @@ struct StoryRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 SourceLine(story: story)
                 Text(story.title)
-                    .font(Theme.headline(16))
+                    .font(Theme.headline(Design.bigger ? 17.5 : 16))
                     .foregroundStyle(Theme.text)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -420,7 +420,7 @@ struct StoryList: View {
 
     var body: some View {
         switch LayoutStyle.current {
-        case .classic: classic
+        case .classic, .bigger: classic
         default:
             let layout = LayoutStyle.current
             // the new layouts: every story its own picture card

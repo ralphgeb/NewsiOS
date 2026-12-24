@@ -105,19 +105,27 @@ enum Design {
         return UserDefaults.standard.string(forKey: "scout.layout").map { $0 != "classic" } ?? false
         #endif
     }
+    /// Layout 1 (Scout, bigger): the same cards, a size up, rather than Layouts 2 and 3's tall ones.
+    static var bigger: Bool {
+        #if APP_STORE
+        return false
+        #else
+        return UserDefaults.standard.string(forKey: "scout.layout") == "bigger"
+        #endif
+    }
 
     /// Space between the cards and the screen's edges (was 20; half that).
     static var sideMargin: CGFloat { bold ? 10 : 20 }
     /// The square picture beside a story in a list.
-    static var thumbnail: CGFloat { big ? 124 : bold ? 108 : 86 }
+    static var thumbnail: CGFloat { bigger ? 130 : big ? 124 : bold ? 108 : 86 }
     /// The picture on a big story card.
-    static var heroImage: CGFloat { big ? 400 : bold ? 255 : 200 }
+    static var heroImage: CGFloat { bigger ? 330 : big ? 400 : bold ? 255 : 200 }
     /// The pictures on Today's top stories.
-    static var topImage: CGFloat { big ? 340 : bold ? 248 : 180 }
+    static var topImage: CGFloat { bigger ? 310 : big ? 340 : bold ? 248 : 180 }
     /// The picture over a section's briefing.
-    static var briefingImage: CGFloat { big ? 400 : bold ? 262 : 190 }
+    static var briefingImage: CGFloat { bigger ? 340 : big ? 400 : bold ? 262 : 190 }
     /// The lead story at the top of Today.
-    static var leadImage: CGFloat { big ? 480 : bold ? 330 : 280 }
+    static var leadImage: CGFloat { bigger ? 430 : big ? 480 : bold ? 330 : 280 }
 
     static func heavier(_ w: Font.Weight) -> Font.Weight {
         switch w {

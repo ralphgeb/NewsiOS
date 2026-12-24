@@ -254,9 +254,32 @@ struct StoryDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if s.imageURL != nil {
                         StoryImage(story: s)
-                            .frame(height: 250)
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .overlay(alignment: .bottomTrailing) {
+                            .frame(height: Design.bigger ? 440 : 250)
+                            .overlay {
+                                // Layout 1: the headline on the picture, in Scout's own type
+                                if Design.bigger {
+                                    PictureShade(top: 0.15, bottom: 0.85, from: 0.4)
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Spacer()
+                                        HStack(spacing: 4) {
+                                            Text(s.outletName)
+                                            if s.outletCount > 1 { Text("+\(s.outletCount - 1)") }
+                                            Text("· \(Format.ago(s.published))")
+                                        }
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundStyle(.white.opacity(0.8))
+                                        Text(s.title)
+                                            .font(Theme.headline(28, weight: .bold))
+                                            .foregroundStyle(.white)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                            .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(20)
+                                }
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: Design.bigger ? 28 : 22, style: .continuous))
+                            .overlay(alignment: Design.bigger ? .topTrailing : .bottomTrailing) {
                                 if let credit = s.imageCredit {
                                     Text("Image: \(credit)")
                                         .font(.system(size: 10, weight: .semibold))
@@ -267,7 +290,7 @@ struct StoryDetailView: View {
                                 }
                             }
                     }
-                    head(s)
+                    head(s, title: !(Design.bigger && s.imageURL != nil))
                     summaryCard(s)
                     if !(s.stocks ?? []).isEmpty || !(s.marketTake ?? "").isEmpty { MarketImpactCard(story: s) }
                     coverage(s)
@@ -288,7 +311,7 @@ struct StoryDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 24)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.bigger ? 12 : 20)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             } else {
@@ -299,16 +322,18 @@ struct StoryDetailView: View {
         .scrollIndicators(.hidden)
     }
 
-    private func head(_ s: Story) -> some View {
+    private func head(_ s: Story, title: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                SourceLine(story: s)
-                Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+            if title {
+                HStack(spacing: 6) {
+                    SourceLine(story: s)
+                    Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                }
+                Text(s.title)
+                    .font(Theme.headline(26, weight: .bold))
+                    .foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(s.title)
-                .font(Theme.headline(26, weight: .bold))
-                .foregroundStyle(Theme.text)
-                .fixedSize(horizontal: false, vertical: true)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach((s.isDesign ? [] : [s.newsSection.title]) + (s.topics ?? []).filter { $0 != "Other" }, id: \.self) { t in
