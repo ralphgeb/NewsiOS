@@ -64,8 +64,20 @@ struct BigTile: View {
     var label: String? = nil
     var height: CGFloat = 430
     var headline: CGFloat = 27
+    /// Room kept clear on the right for a button set on the picture's bottom edge.
+    var trailingRoom: CGFloat = 0
+    /// Square bottom corners, for a tile with more of its card under it.
+    var joined = false
 
     private static let radius: CGFloat = 26
+    /// The height of the picture part.
+    static func pictureHeight(_ height: CGFloat) -> CGFloat { height * 0.82 }
+
+    private var shape: UnevenRoundedRectangle {
+        let r = Self.radius, b = joined ? 0 : Self.radius
+        return UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: b, bottomTrailingRadius: b,
+                                      topTrailingRadius: r, style: .continuous)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -77,13 +89,13 @@ struct BigTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
+        .clipShape(shape)
+        .contentShape(shape)
     }
 
     private var picturePart: some View {
         StoryImage(story: story, url: picture)
-            .frame(height: height * 0.82)
+            .frame(height: Self.pictureHeight(height))
             .frame(maxWidth: .infinity)
             .overlay { PictureShade(bottom: 0.8, from: 0.42) }
             .overlay(alignment: .topLeading) {
@@ -106,7 +118,8 @@ struct BigTile: View {
                         .minimumScaleFactor(0.85)
                         .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
                 }
-                .padding(.horizontal, 20)
+                .padding(.leading, 20)
+                .padding(.trailing, 20 + trailingRoom)
                 .padding(.bottom, 18)
             }
             .clipped()
@@ -117,6 +130,7 @@ struct BigTile: View {
             if let text, !text.isEmpty {
                 Text(text).font(.system(size: 15)).lineSpacing(2).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(3)
                     .multilineTextAlignment(.leading)
+                    .padding(.trailing, trailingRoom)
             }
             if let story {
                 SourceLine(story: story)

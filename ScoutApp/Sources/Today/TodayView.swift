@@ -453,19 +453,21 @@ struct TodayLead: View {
     let sequence: [String]
 
     var body: some View {
-        // the lead as a big tile, the audio briefing on its own card under it
-        VStack(spacing: 10) {
+        // the lead as a big tile, with the audio briefing at the bottom of the same card, as before
+        VStack(spacing: 0) {
             NavigationLink(value: page.cover.map { StoryRoute(id: $0.id, sequence: sequence) }) {
                 BigTile(story: page.cover, title: page.title, number: 1, label: page.cover.map { leadLine($0) },
-                        height: Design.leadImage, headline: 30)
+                        height: Design.leadImage, headline: 30, joined: true)
             }
             .buttonStyle(PressStyle())
             .disabled(page.cover == nil)
             .storyZoomSource(page.cover?.id)
+            Divider().padding(.horizontal, 18)
             PlayMyBriefings(embedded: true)
                 .padding(.vertical, 2)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func leadLine(_ s: Story) -> String {

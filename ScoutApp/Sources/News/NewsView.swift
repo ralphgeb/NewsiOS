@@ -240,20 +240,22 @@ struct SectionCover: View {
         }
     }
 
-    /// The briefing's picture as a big tile with the day's headline on it, the play button in its
-    /// top corner.
+    /// The briefing's picture as a big tile with the day's headline on it, the play button sitting
+    /// on the picture's bottom edge on the right, as before.
     private var leadCard: some View {
         NavigationLink(value: lead.map { StoryRoute(id: $0.id, sequence: sequence) }) {
             BigTile(story: lead, title: brief.title, text: NewsStore.paragraphs(brief.summary).first, picture: brief.imageURL,
                     label: topic.coverLabel + (brief.generated.map { " · \(Format.time($0))" } ?? ""),
-                    height: Design.briefingImage, headline: 28)
+                    height: Design.briefingImage, headline: 28, trailingRoom: 70)
         }
         .buttonStyle(PressStyle())
         .disabled(lead == nil)
         .storyZoomSource(lead?.id)
         .overlay(alignment: .topTrailing) {
+            // outside the link, so a tap plays rather than opens the story; centred on the picture's edge
             BriefingListen(topic: topic, brief: brief, style: .bubble, artwork: brief.imageURL ?? lead?.imageURL)
-                .padding(14)
+                .alignmentGuide(.top) { d in d[.bottom] - BigTile.pictureHeight(Design.briefingImage) - 38 }
+                .padding(.trailing, 14)
         }
     }
 
