@@ -147,6 +147,9 @@ final class Usage {
                 "tabs": u.tabs.mapValues { Int($0) }, "events": u.events,
                 "visits": u.visits.map { [String(format: "%02d:%02d", ($0.first ?? 0) / 60, ($0.first ?? 0) % 60), $0.count > 1 ? $0[1] : 0] },
                 "version": version, "plus": Plus.isActive, "tf": Plus.isTestFlight,
+                // Apple's test system (TestFlight, App Review): its purchases are free, so the owner's
+                // page doesn't count them as subscribers. Read in every build, the App Store one included.
+                "sandbox": Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt",
             ]
             var req = URLRequest(url: base.appending(path: "usage"))
             req.httpMethod = "POST"
