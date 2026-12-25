@@ -7,7 +7,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.2"
-    CURRENT_PROJECT_VERSION: "1"      # the workflow overrides this with the run number
+    CURRENT_PROJECT_VERSION: "1"      # uploads set it to the UTC date and time, yymmddHHMM
     CODE_SIGN_STYLE: Automatic
     # Where the news comes from: the data folder the ScoutAI updater writes twice a day.
     SCOUT_DATA_URL: "https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data"

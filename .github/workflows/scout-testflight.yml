@@ -97,6 +97,8 @@ jobs:
           ASC_KEY_ID=$(printf %s "$ASC_KEY_ID" | tr -d '[:space:]')
           ASC_ISSUER_ID=$(printf %s "$ASC_ISSUER_ID" | tr -d '[:space:]')
           mkdir -p build
+          # build number: UTC date and time (yymmddHHMM), the same as builds uploaded from the Mac, so
+          # the two never clash and always go up
           set -o pipefail
           xcodebuild archive \
             -project Scout.xcodeproj \
@@ -110,7 +112,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CURRENT_PROJECT_VERSION="$(date -u +%y%m%d%H%M)" \
             OTHER_SWIFT_FLAGS='$(inherited) ${{ inputs.store && '-DAPP_STORE' || '' }}' \
             2>&1 | tee build/archive.log || {
               # Show the real reasons as red annotations at the top of the run page
