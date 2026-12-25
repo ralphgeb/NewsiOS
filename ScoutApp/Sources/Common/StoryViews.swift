@@ -389,8 +389,8 @@ struct StoryRow: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 10)
-                .frame(height: 38)
-                .background(Theme.track.opacity(0.7),
+                .frame(height: 32)
+                .background(Theme.track.opacity(0.45),
                             in: UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 16, bottomTrailingRadius: 16,
                                                        topTrailingRadius: 0, style: .continuous))
                 .padding(.leading, number == nil ? 16 : 50)
