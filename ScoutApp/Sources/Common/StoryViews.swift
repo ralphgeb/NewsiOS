@@ -276,6 +276,8 @@ struct Favicon: View {
 struct TickerChips: View {
     let story: Story
     var limit = 3
+    /// On a row's tinted companies band: the chips take the card's colour so they stand out on it.
+    var onBand = false
 
     var body: some View {
         let list = Array((story.stocks ?? []).prefix(limit))
@@ -290,7 +292,7 @@ struct TickerChips: View {
                     }
                     .padding(.horizontal, 6)
                     .frame(height: 20)
-                    .background(Theme.track, in: Capsule())
+                    .background(onBand ? Theme.card : Theme.track, in: Capsule())
                 }
             }
         }
@@ -362,7 +364,49 @@ struct StoryRow: View {
     var number: Int? = nil
     var text: String? = nil
 
+    private var hasStocks: Bool { !(story.stocks ?? []).isEmpty }
+
     var body: some View {
+        if hasStocks {
+            // the companies get a tinted band across the card; the picture stands on it, so its
+            // square bottom corners meet the band rather than the text
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    words.padding(.bottom, 12)
+                    Spacer(minLength: 0)
+                    StoryImage(story: story)
+                        .frame(width: Design.thumbnail)
+                        .frame(minHeight: Design.thumbnail, maxHeight: .infinity)
+                        .clipShape(RowPictureShape(tall: true))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                HStack(spacing: 0) {
+                    TickerChips(story: story, limit: 4, onBand: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, number == nil ? 16 : 50)
+                .padding(.trailing, 16)
+                .frame(height: 38)
+                .background(Theme.track.opacity(0.6))
+            }
+            .contentShape(Rectangle())
+        } else {
+            HStack(alignment: .top, spacing: 12) {
+                words
+                Spacer(minLength: 0)
+                StoryImage(story: story)
+                    .frame(width: Design.thumbnail, height: Design.thumbnail)
+                    .clipShape(RowPictureShape())
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+    }
+
+    private var words: some View {
         HStack(alignment: .top, spacing: 12) {
             if let number {
                 Text("\(number)").font(Theme.number(20, weight: .bold)).foregroundStyle(Theme.tertiary)
@@ -379,16 +423,8 @@ struct StoryRow: View {
                     Text(text).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(3)
                 }
                 Text(Format.ago(story.published)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
-                TickerChips(story: story)
             }
-            Spacer(minLength: 0)
-            StoryImage(story: story)
-                .frame(width: Design.thumbnail, height: Design.thumbnail)
-                .clipShape(RowPictureShape(tall: !(story.stocks ?? []).isEmpty))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .contentShape(Rectangle())
     }
 }
 
