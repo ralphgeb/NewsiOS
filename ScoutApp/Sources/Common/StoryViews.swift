@@ -368,7 +368,7 @@ struct StoryRow: View {
 
     var body: some View {
         if hasStocks {
-            // the companies get a tinted band across the card; the picture stands on it, so its
+            // the companies get a tinted band under the row; the picture stands on it, so its
             // square bottom corners meet the band rather than the text
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 12) {
@@ -382,14 +382,20 @@ struct StoryRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
+                // the band runs from where the text starts to the picture's right edge: square on top,
+                // where the picture stands on it, rounded underneath, so picture and band read as one piece
                 HStack(spacing: 0) {
                     TickerChips(story: story, limit: 4, onBand: true)
                     Spacer(minLength: 0)
                 }
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+                .background(Theme.track.opacity(0.7),
+                            in: UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 16, bottomTrailingRadius: 16,
+                                                       topTrailingRadius: 0, style: .continuous))
                 .padding(.leading, number == nil ? 16 : 50)
                 .padding(.trailing, 16)
-                .frame(height: 38)
-                .background(Theme.track.opacity(0.6))
+                .padding(.bottom, 14)
             }
             .contentShape(Rectangle())
         } else {
