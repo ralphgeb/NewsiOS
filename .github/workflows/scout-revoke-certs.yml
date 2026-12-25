@@ -1,0 +1,27 @@
+name: Scout – revoke CI certificates
+
+# Run after an upload from your own Mac (and by hand when needed): revokes the throwaway
+# "Created via API" development certificates GitHub's Macs make for each TestFlight run, so
+# Apple's few certificate slots don't fill up. Your Mac's own certificate and every
+# distribution certificate are left alone (see .github/scripts/revoke_ci_certificates.py).
+on:
+  workflow_dispatch:
+
+jobs:
+  revoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Revoke
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          pip install --quiet pyjwt cryptography requests
+          python3 .github/scripts/revoke_ci_certificates.py
