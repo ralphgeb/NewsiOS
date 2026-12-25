@@ -88,6 +88,10 @@ struct Story: Codable, Identifiable, Hashable {
     /// When the story first appeared anywhere.
     var published: Date { firstPublished ?? firstSeen ?? lastUpdated ?? .distantPast }
     var updated: Date { lastUpdated ?? firstSeen ?? .distantPast }
+    /// When the newest report on it came out (a story that started days ago may have moved on today).
+    var latestReport: Date { (sources ?? []).compactMap(\.published).max() ?? published }
+    /// A developing story: its newest report came out well after it first appeared.
+    var isDeveloping: Bool { latestReport.timeIntervalSince(published) > 12 * 3600 }
 
     var imageURL: URL? {
         if let u = Self.web(image) { return u }

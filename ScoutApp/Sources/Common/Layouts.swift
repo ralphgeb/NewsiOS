@@ -21,14 +21,14 @@ struct PictureShade: View {
     }
 }
 
-/// "⚡ 4H AGO · 12 SOURCES": the small line over a headline set on a picture.
+/// "⚡ 4H AGO · 12 SOURCES" (or "UPDATED 1H AGO" for a developing story): the small line over a headline set on a picture.
 struct PictureKicker: View {
     let story: Story
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "bolt.fill").font(.system(size: 10, weight: .bold))
-            Text(Format.ago(story.published).uppercased())
+            Text(story.isDeveloping ? "UPDATED \(Format.ago(story.latestReport).uppercased())" : Format.ago(story.published).uppercased())
             Text(story.outletCount > 1 ? "· \(story.outletCount) SOURCES" : "· \(story.outletName.uppercased())")
         }
         .font(.system(size: 11, weight: .semibold))
