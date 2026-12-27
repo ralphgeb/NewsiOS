@@ -7,7 +7,7 @@
 The app screens come from tools/appstore/shots: iPhone 17 Pro simulator screenshots
 (1206 x 2622, 9:41, everything unlocked) made by the "Scout – App Store screenshots" workflow.
 The Audio Widgets page draws the widgets themselves, with today's briefings.
-Writes OUT_DIR/<size>/01.png … 06.png. Needs Playwright (node) for rendering.
+Writes OUT_DIR/<size>/01.png … 06.png. Renders with Playwright (node), or Google Chrome on a Mac.
 
 SCOUT_LANG=ar makes the Arabic pages (right to left, from tools/appstore/shots-ar, the workflow's
 Arabic run); its first page says what Scout is for Arabic readers: Western news, in Arabic.
@@ -188,10 +188,15 @@ def page_html(i, size):
     inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"]) if p.get("shot") else ""
     content = intro_html(p) if p.get("intro") else looks_html(p) if p.get("looks") else f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
     <div class="phonewrap">{phone(inner, 1110)}</div></div>'''
-    font = "'IBM Plex Sans Arabic', 'Inter', sans-serif" if AR else "'Inter', -apple-system, sans-serif"
+    font = "'Cairo', 'Inter', sans-serif" if AR else "'Inter', -apple-system, sans-serif"
+    # Arabic: Cairo, the app's own headline face (Shared/Fonts), from the files in the repository
+    fonts = os.path.join(HERE, "..", "..", "Shared", "Fonts")
+    faces = "".join(f"@font-face {{ font-family: 'Cairo'; font-weight: {w}; src: url('file://{os.path.abspath(os.path.join(fonts, 'Cairo-' + n + '.ttf'))}'); }}"
+                    for w, n in [(600, "SemiBold"), (700, "Bold"), (800, "ExtraBold"), (900, "Black")]) if AR else ""
     return f'''<!doctype html><html{' dir="rtl" lang="ar"' if AR else ''}><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=block" rel="stylesheet">
 <style>
+  {faces}
   * {{ box-sizing: border-box; margin: 0; }}
   html, body {{ width: {W}px; height: {H}px; overflow: hidden; }}
   body {{ background: linear-gradient(180deg, {a} 0%, {b} 100%); position: relative; color: #fff; font-family: {font}; }}
@@ -235,7 +240,7 @@ def page_html(i, size):
                    border: 2px solid rgba(255,255,255,.2); font-size: 40px; font-weight: 750; }}
   .swatches span::before {{ content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: 0 0 20px var(--c); }}
   /* Arabic: no tight tracking (it breaks joined letters), a little more line height */
-  {"h1, .sub, .ft, .fs, .sec, .big, .hl, .wt, .wb, .lbl, .swatches span { letter-spacing: 0 !important; } h1 { line-height: 1.2 !important; } .intro h1.big { font-size: 140px; line-height: 1.1 !important; margin-top: 36px; } .intro { padding-top: 120px !important; } .feats { margin-top: 44px; gap: 24px; } .ft { font-size: 58px; } .hl span { margin-right: 0; margin-left: 14px; }" if AR else ""}
+  {"h1, .sub, .ft, .fs, .sec, .big, .hl, .wt, .wb, .lbl, .swatches span { letter-spacing: 0 !important; } h1 { font-weight: 800; line-height: 1.22 !important; } .sub { font-weight: 600; line-height: 1.45 !important; } .ft { font-weight: 800; } .fs { font-weight: 600; } .wb, .line { line-height: 1.5 !important; } .big, .wt { line-height: 1.35 !important; } .intro h1.big { font-size: 140px; line-height: 1.1 !important; margin-top: 36px; } .intro { padding-top: 120px !important; } .feats { margin-top: 44px; gap: 24px; } .ft { font-size: 58px; } .hl span { margin-right: 0; margin-left: 14px; }" if AR else ""}
   .outlets {{ margin-top: 46px; width: 1180px; display: flex; flex-direction: column; align-items: center; gap: 22px; }}
   .chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }}
   .chips span {{ font-size: 40px; font-weight: 700; padding: 12px 28px; border-radius: 999px;
