@@ -78,18 +78,18 @@ func F(_ format: String, _ args: CVarArg...) -> String {
     String(format: L(format), locale: AppLanguage.current.locale, arguments: args)
 }
 
-/// When the day's news is ready: 4:00 London time, shown on the reader's own clock ("7:00" in Riyadh).
+/// When the day's news is ready: 7:00 in Riyadh (4:00 UTC, so 4:00 in London in winter, 5:00 in summer),
+/// shown on the reader's own clock.
 enum BriefingTime {
+    private static var riyadh: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Asia/Riyadh") ?? TimeZone(secondsFromGMT: 3 * 3600)!
+        return c
+    }
     static var local: String {
-        var london = Calendar(identifier: .gregorian)
-        london.timeZone = TimeZone(identifier: "Europe/London")!
-        let next = london.nextDate(after: .now, matching: DateComponents(hour: 4, minute: 0), matchingPolicy: .nextTime) ?? .now
+        let next = riyadh.nextDate(after: .now, matching: DateComponents(hour: 7, minute: 0), matchingPolicy: .nextTime) ?? .now
         return next.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.current.locale))
     }
-    /// Before today's update has come in (4:00 London has not passed yet today, London time).
-    static var stillToday: Bool {
-        var london = Calendar(identifier: .gregorian)
-        london.timeZone = TimeZone(identifier: "Europe/London")!
-        return london.component(.hour, from: .now) < 4
-    }
+    /// Today's briefing hasn't come in yet (before 7:00 in Riyadh).
+    static var stillToday: Bool { riyadh.component(.hour, from: .now) < 7 }
 }

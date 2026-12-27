@@ -339,9 +339,7 @@ struct TodayView: View {
     }
 
     static var nextUpdate: String {
-        var london = Calendar(identifier: .gregorian)
-        london.timeZone = TimeZone(identifier: "Europe/London") ?? .current
-        return london.component(.hour, from: .now) < 4 ? F("by %@", BriefingTime.local) : F("tomorrow by %@", BriefingTime.local)
+        BriefingTime.stillToday ? F("by %@", BriefingTime.local) : F("tomorrow by %@", BriefingTime.local)
     }
 }
 
