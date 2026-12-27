@@ -70,6 +70,18 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-Graphite AppIcon-Greyscale AppIcon-Ocean AppIcon-Sky AppIcon-Blush AppIcon-Forest AppIcon-Mono AppIcon-Dusk AppIcon-Sand"
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
 
+  ScoutUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Scout
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ralphgeb.scout.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Scout
+
   ScoutWidgetExtension:
     type: app-extension
     platform: iOS
@@ -98,3 +110,12 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         # code shared with the app checks this to leave out app-only parts (the Listen player)
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
+
+schemes:
+  ScoutUITests:
+    build:
+      targets:
+        Scout: all
+        ScoutUITests: [test]
+    test:
+      targets: [ScoutUITests]
