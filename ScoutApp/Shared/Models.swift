@@ -33,6 +33,8 @@ struct Story: Codable, Identifiable, Hashable {
     /// The English the Arabic replaced, so a story saved to History or Saved keeps both languages.
     private var english: [String: String]?
     private var englishPoints: [String]?
+    /// Which language the text fields hold now (part of ==, so a switch always redraws the story).
+    private(set) var showsArabic = false
 
     enum CodingKeys: String, CodingKey {
         case id, headline, section, image, imageCredit, status, claim, summary, keyPoints, likelihood,
@@ -68,7 +70,31 @@ struct Story: Codable, Identifiable, Hashable {
         if AppLanguage.current.isArabic, let ar { useArabic(ar) }
     }
 
+    /// The same story with its text in the given language (the Arabic when there is one, else the English).
+    func shown(arabic: Bool) -> Story {
+        var s = self
+        s.show(arabic: arabic)
+        return s
+    }
+
+    mutating func show(arabic: Bool) {
+        guard arabic != showsArabic else { return }
+        if arabic {
+            if let ar { useArabic(ar) }
+        } else {
+            headline = english?["headline"] ?? headline
+            claim = english?["claim"] ?? claim
+            summary = english?["summary"] ?? summary
+            marketTake = english?["marketTake"] ?? marketTake
+            keyPoints = englishPoints ?? keyPoints
+            english = nil
+            englishPoints = nil
+            showsArabic = false
+        }
+    }
+
     private mutating func useArabic(_ ar: ArabicText) {
+        showsArabic = true
         english = ["headline": headline, "claim": claim, "summary": summary, "marketTake": marketTake].compactMapValues { $0 }
         englishPoints = keyPoints
         headline = ar("headline") ?? headline
@@ -105,7 +131,11 @@ struct Story: Codable, Identifiable, Hashable {
         try c.encodeIfPresent(ar, forKey: .ar)
     }
 
-    static func == (a: Story, b: Story) -> Bool { a.id == b.id && a.lastUpdated == b.lastUpdated }
+    // the language and the text count too: a story switched to Arabic (or newly translated) must redraw
+    static func == (a: Story, b: Story) -> Bool {
+        a.id == b.id && a.lastUpdated == b.lastUpdated && a.showsArabic == b.showsArabic
+            && a.headline == b.headline && a.summary == b.summary
+    }
     func hash(into h: inout Hasher) { h.combine(id) }
 
     // MARK: Accessors (mirroring the web app)
@@ -280,10 +310,13 @@ struct Briefing: Decodable {
     var sections: [String: SectionBrief]
     /// The day's Morning and Evening section briefings, when both have been written.
     var sectionEditions: [String: [String: SectionBrief]]
+    /// Read in Arabic (decided once, as it was decoded).
+    var isArabic = AppLanguage.current.isArabic
 
     enum CodingKeys: String, CodingKey { case editions, updated, sections, sectionEditions }
 
     init(from decoder: Decoder) throws {
+        isArabic = AppLanguage.current.isArabic
         let c = try decoder.container(keyedBy: CodingKeys.self)
         editions = c.lenientArray(.editions) ?? []
         updated = c.date(.updated)
@@ -364,7 +397,7 @@ struct Edition: Decodable, Identifiable, Hashable {
         }
     }
 
-    static func == (a: Edition, b: Edition) -> Bool { a.id == b.id }
+    static func == (a: Edition, b: Edition) -> Bool { a.id == b.id && a.title == b.title && a.intro == b.intro }
     func hash(into h: inout Hasher) { h.combine(id) }
 
     var isEvening: Bool { edition.lowercased() == "evening" }

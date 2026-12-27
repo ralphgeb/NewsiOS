@@ -41,7 +41,7 @@ struct StockDetailView: View {
                     }
                     .locked(paywall)
                     if !stories.isEmpty {
-                        SectionHead(title: "In Scout", detail: "\(stories.count) stor\(stories.count == 1 ? "y" : "ies")")
+                        SectionHead(title: "In Scout", detail: "\(stories.count)")
                         StoryList(stories: Array(stories.prefix(paywall ? 2 : 12)), sequence: stories.map(\.id), locked: paywall)
                     }
                     Text("Prices update every 30 minutes on weekdays. The summary is written by AI and can be wrong. Not financial advice.")
@@ -62,7 +62,7 @@ struct StockDetailView: View {
                 }
                 .locked(paywall)
                 if !stories.isEmpty {
-                    SectionHead(title: "In Scout", detail: "\(stories.count) stor\(stories.count == 1 ? "y" : "ies")")
+                    SectionHead(title: "In Scout", detail: "\(stories.count)")
                     // under the paywall preview: folded to two stories with one lock
                     StoryList(stories: Array(stories.prefix(paywall ? 2 : 12)), sequence: stories.map(\.id), locked: paywall)
                 }

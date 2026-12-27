@@ -129,12 +129,22 @@ final class NewsStore: ObservableObject {
 
     /// After switching between English and Arabic: everything decoded again from the files already on
     /// the phone (each holds both languages), then a fresh download.
+    /// Every story the app holds turns to the new language at once (each keeps both languages), and the
+    /// briefings are read again from the copy on the phone; then the latest news, in that language.
     func languageChanged() {
-        saved = Self.loadSaved()
-        history = Self.loadHistory()
-        loadCache()
-        Task { await refresh() }
+        let ar = AppLanguage.current.isArabic
+        rawStories = rawStories.map { $0.shown(arabic: ar) }
+        rebuild()
+        saved = saved.map { $0.shown(arabic: ar) }
+        history = history.map { HistoryEntry(story: $0.story.shown(arabic: ar), opened: $0.opened) }
+        if let data = Feed.cached(Feed.briefing), let b = Feed.decodeBriefing(data) { briefing = b }
+        WidgetCenter.shared.reloadTimelines(ofKind: Shared.widgetKind)
+        // a download already under way was read in the old language: fetch again once it's done
+        if isLoading { refreshAgain = true } else { Task { await refresh() } }
     }
+
+    /// A language switch came in while a download was being read.
+    private var refreshAgain = false
 
     private func loadCache() {
         if let data = Feed.cached(Feed.news), let file = try? Feed.decoder.decode(NewsFile.self, from: data) {
@@ -175,7 +185,10 @@ final class NewsStore: ObservableObject {
     func refresh() async {
         guard !isLoading else { return }
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoading = false
+            if refreshAgain { refreshAgain = false; Task { await refresh() } }
+        }
         do {
             async let newsData = Feed.fetchFresh(Feed.news)
             async let briefingData = Feed.fetchFresh(Feed.briefing)
@@ -184,7 +197,10 @@ final class NewsStore: ObservableObject {
                 (try? Feed.decoder.decode(NewsFile.self, from: n), Feed.decodeBriefing(b))
             }.value
             if let file = decoded.0 { apply(file) }
-            if let brief = decoded.1 { briefing = brief }
+            // read in the language of the moment it started: read again if it has changed since
+            if let brief = decoded.1 {
+                briefing = brief.isArabic == AppLanguage.current.isArabic ? brief : (Feed.decodeBriefing(b) ?? brief)
+            }
             warmImages()
             lastFetch = .now
             lastError = decoded.0 == nil ? "The news file couldn't be read. It may be mid-update; try again shortly." : nil
@@ -201,7 +217,8 @@ final class NewsStore: ObservableObject {
     }
 
     private func apply(_ file: NewsFile) {
-        rawStories = file.stories
+        let ar = AppLanguage.current.isArabic
+        rawStories = file.stories.map { $0.shown(arabic: ar) }
         updated = file.updated
         rebuild()
         // keep saved copies fresh with the latest analysis
@@ -210,6 +227,9 @@ final class NewsStore: ObservableObject {
             if let s = byId[saved[i].id], s != saved[i] { saved[i] = s; changed = true }
         }
         if changed { persistSaved() }
+        // History shows the stories in the app's language too
+        let h = history.map { HistoryEntry(story: $0.story.shown(arabic: ar), opened: $0.opened) }
+        if h.map(\.story) != history.map(\.story) { history = h }
     }
 
     /// With US news on, a story Al Jazeera led is shown from another outlet when one covered it too.

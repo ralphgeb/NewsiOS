@@ -95,11 +95,13 @@ struct StockHeadline: Decodable, Hashable {
     var link: String?
     var published: Date?
 
-    enum CodingKeys: String, CodingKey { case title, source, link, published }
+    enum CodingKeys: String, CodingKey { case title, source, link, published, ar }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         title = c.lenient(.title) ?? ""
+        // the Arabic title from the updater, for readers using the app in Arabic
+        if AppLanguage.current.isArabic, let ar: String = c.lenient(.ar), !ar.isEmpty { title = ar }
         source = c.lenient(.source)
         link = c.lenient(.link)
         published = c.date(.published)
