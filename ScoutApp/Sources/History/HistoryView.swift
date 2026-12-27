@@ -79,7 +79,7 @@ struct HistoryView: View {
         let cal = Calendar.current
         if cal.isDateInToday(day) { return "Today" }
         if cal.isDateInYesterday(day) { return "Yesterday" }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
     }
 
     // MARK: Saved

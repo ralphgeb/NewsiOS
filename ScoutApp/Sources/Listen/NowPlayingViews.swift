@@ -172,7 +172,7 @@ struct NowPlayingBar: View {
                             Text(L(now.title)).font(.system(size: small ? 12.5 : 13, weight: .semibold))
                                 .foregroundStyle(Theme.text).lineLimit(1)
                             if !small {
-                                Text(speaker.preparing ? "Getting it ready…" : now.subtitle)
+                                Text(speaker.preparing ? L("Getting it ready…") : now.subtitle)
                                     .font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1)
                             }
                         }
@@ -314,7 +314,7 @@ struct StoryListenButton: View {
                 ProgressView().tint(Theme.accent)
             } else {
                 Image(systemName: on ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(Theme.title(20, weight: .semibold))
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, Theme.accent)
                     .contentTransition(.symbolEffect(.replace))
@@ -437,7 +437,7 @@ struct PlayMyBriefings: View {
                             Image(systemName: "headphones").font(.system(size: 10, weight: .heavy))
                             Text("Your audio briefing")
                         }
-                        .font(.system(size: 11, weight: .heavy)).tracking(0.6).textCase(.uppercase)
+                        .font(.system(size: 11, weight: .heavy)).tracking(Theme.tracking(0.6)).textCase(.uppercase)
                         .foregroundStyle(Theme.accent)
                         Text(on ? L("Playing now") : mine ? L("Carry on listening") : L(words.0))
                             .font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.text)

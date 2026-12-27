@@ -539,6 +539,16 @@ final class NewsStore: ObservableObject {
         persistHistory()
     }
 
+    /// Settings › Profile › Delete my data: History and Saved gone from this phone (iCloud is cleared by CloudSync).
+    func eraseAll() {
+        history = []
+        saved = []
+        savedAt = [:]
+        UserDefaults.standard.removeObject(forKey: "saved.at")
+        persistHistory(sync: false)
+        persistSaved(sync: false)
+    }
+
     func clearHistory() {
         history = []
         CloudSync.historyClearedAt = .now

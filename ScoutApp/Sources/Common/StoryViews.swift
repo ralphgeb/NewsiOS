@@ -312,8 +312,8 @@ struct SectionHead: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(L(title))
-                    .font(.system(size: 26, weight: .heavy))
-                    .tracking(-0.5)
+                    .font(Theme.title(26, weight: .heavy))
+                    .tracking(Theme.tracking(-0.5))
                     .foregroundStyle(Theme.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

@@ -259,8 +259,8 @@ struct PageHeader: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(L(title))
-                    .font(.system(size: 32, weight: .heavy))
-                    .tracking(-0.6)
+                    .font(Theme.title(32, weight: .heavy))
+                    .tracking(Theme.tracking(-0.6))
                     .foregroundStyle(Theme.text)
                 HStack(spacing: 6) {
                     if isRefreshing {
@@ -272,7 +272,7 @@ struct PageHeader: View {
                             .foregroundStyle(ready ? Theme.accent : Theme.tertiary)
                             .animation(.snappy, value: ready)
                     }
-                    Text(pull > 8 && !isRefreshing ? (ready ? "Release to refresh" : "Pull to refresh") : subtitle)
+                    Text(pull > 8 && !isRefreshing ? (ready ? L("Release to refresh") : L("Pull to refresh")) : subtitle)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)

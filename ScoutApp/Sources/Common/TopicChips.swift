@@ -92,7 +92,7 @@ struct TopicsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Your topics").font(.system(size: 26, weight: .semibold)).tracking(-0.3).foregroundStyle(Theme.text)
+                    Text("Your topics").font(Theme.title(26, weight: .semibold)).tracking(Theme.tracking(-0.3)).foregroundStyle(Theme.text)
                     Text("For you on Today follows these, with the day's biggest stories mixed in.")
                         .font(.system(size: 14)).foregroundStyle(Theme.secondary)
                 }

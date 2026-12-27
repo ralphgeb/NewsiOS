@@ -27,6 +27,7 @@ targets:
     info:
       path: Sources/Info.plist
       properties:
+        UIAppFonts: [Cairo-SemiBold.ttf, Cairo-Bold.ttf, Cairo-ExtraBold.ttf, Cairo-Black.ttf]
         CFBundleDisplayName: Scout
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -78,6 +79,7 @@ targets:
     info:
       path: Widget/Info.plist
       properties:
+        UIAppFonts: [Cairo-SemiBold.ttf, Cairo-Bold.ttf, Cairo-ExtraBold.ttf, Cairo-Black.ttf]
         CFBundleDisplayName: Scout
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -399,7 +399,7 @@ struct WeatherCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(Int(r.temperature.rounded()))°")
                         .font(Theme.number(compact ? 30 : 44, weight: .bold))
-                        .tracking(-1)
+                        .tracking(Theme.tracking(-1))
                         .foregroundStyle(Theme.text)
                         .contentTransition(.numericText())
                     Text(L(WeatherCode.label(r.code, day: r.isDay)))
@@ -508,7 +508,7 @@ extension WeatherCard {
     private func tempSummary(_ hours: [WeatherModel.Hour]) -> String {
         guard let hi = hours.max(by: { $0.temperature < $1.temperature }),
               let lo = hours.min(by: { $0.temperature < $1.temperature }) else { return "Next 24 hours" }
-        let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))) }
+        let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)) }
         return F("Warmest %d° at %@ · coolest %d° at %@", Int(hi.temperature.rounded()), t(hi), Int(lo.temperature.rounded()), t(lo))
     }
 
@@ -517,7 +517,7 @@ extension WeatherCard {
         guard let top = hours.max(by: { $0.rainChance < $1.rainChance }), top.rainChance >= 15 else {
             return "No rain expected in the next 24 hours"
         }
-        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))), top.rainChance)
+        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)), top.rainChance)
     }
 }
 
@@ -530,7 +530,7 @@ struct HourStrip: View {
         HStack(spacing: 0) {
             ForEach(Array(marks.enumerated()), id: \.offset) { i, h in
                 VStack(spacing: 5) {
-                    Text(i == 0 ? "Now" : h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))))
+                    Text(i == 0 ? L("Now") : h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)))
                         .font(.system(size: 11, weight: .semibold)).foregroundStyle(i == 0 ? Theme.accent : Theme.secondary)
                     WeatherIcon(name: WeatherCode.icon(h.code, day: h.isDay), size: 22, color: Theme.ink.opacity(0.85))
                     Text("\(Int(h.temperature.rounded()))°")
@@ -540,7 +540,7 @@ struct HourStrip: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(marks.map { "\($0.time.formatted(date: .omitted, time: .shortened)) \(Int($0.temperature.rounded())) degrees" }
+        .accessibilityLabel(marks.map { "\($0.time.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.current.locale))) \(Int($0.temperature.rounded())) degrees" }
             .joined(separator: ", "))
     }
 }
@@ -563,7 +563,7 @@ struct HourColumns<Extra: View>: View {
         HStack(spacing: 0) {
             ForEach(Array(marks.enumerated()), id: \.offset) { i, h in
                 VStack(spacing: 5) {
-                    Text(i == 0 ? "Now" : h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))))
+                    Text(i == 0 ? L("Now") : h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)))
                         .font(.system(size: 11, weight: .semibold)).foregroundStyle(i == 0 ? Theme.accent : Theme.secondary)
                     extra(h)
                 }
@@ -619,7 +619,7 @@ struct HoursChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hours.enumerated().filter { $0.offset % 4 == 0 }
-            .map { "\($0.element.time.formatted(date: .omitted, time: .shortened)) \(Int($0.element.temperature.rounded())) degrees" }
+            .map { "\($0.element.time.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.current.locale))) \(Int($0.element.temperature.rounded())) degrees" }
             .joined(separator: ", "))
     }
 }
@@ -662,7 +662,7 @@ struct RainChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hours.enumerated().filter { $0.offset % 4 == 0 }
-            .map { "\($0.element.time.formatted(date: .omitted, time: .shortened)) \($0.element.rainChance) percent chance of rain" }
+            .map { "\($0.element.time.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.current.locale))) \($0.element.rainChance) percent chance of rain" }
             .joined(separator: ", "))
     }
 }

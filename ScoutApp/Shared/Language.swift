@@ -49,6 +49,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     var isArabic: Bool { self == .arabic }
+    /// The language on show, kept in memory: read on every draw (fonts, letter-spacing).
+    nonisolated(unsafe) static var isArabicNow = AppLanguage.current.isArabic
     /// Arabic words, Western digits (as most Saudi news and finance apps show prices).
     var locale: Locale { isArabic ? Locale(identifier: "ar_SA@calendar=gregorian;numbers=latn") : Locale(identifier: "en_GB") }
     var direction: LayoutDirection { isArabic ? .rightToLeft : .leftToRight }
@@ -69,6 +71,7 @@ final class LanguageBundle: Bundle, @unchecked Sendable {
     nonisolated(unsafe) private static var english = false
 
     static func apply(_ l: AppLanguage) {
+        AppLanguage.isArabicNow = l.isArabic
         if object_getClass(Bundle.main) != LanguageBundle.self { object_setClass(Bundle.main, LanguageBundle.self) }
         // English is the text in the code itself; Arabic comes from ar.lproj
         english = !l.isArabic

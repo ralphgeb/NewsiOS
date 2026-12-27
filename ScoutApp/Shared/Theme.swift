@@ -36,11 +36,34 @@ enum Theme {
     }
 
     /// Headlines in the chosen style (a size up and a weight heavier in the 2.0 look).
+    /// In Arabic: Cairo, a modern Arabic display face; the running text stays in SF Arabic.
     static func headline(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        .system(size: Design.bold ? (size * 1.06).rounded() : size,
-                weight: Design.bold ? Design.heavier(weight) : weight,
-                design: Appearance.current.numberStyle.design)
+        let s = Design.bold ? (size * 1.06).rounded() : size
+        let w = Design.bold ? Design.heavier(weight) : weight
+        if AppLanguage.isArabicNow { return arabic(s, weight: w) }
+        return .system(size: s, weight: w, design: Appearance.current.numberStyle.design)
     }
+
+    /// Page titles ("Today", "Stocks"): Cairo in Arabic.
+    static func title(_ size: CGFloat, weight: Font.Weight = .heavy) -> Font {
+        AppLanguage.isArabicNow ? arabic(size, weight: weight) : .system(size: size, weight: weight)
+    }
+
+    /// Cairo at the nearest weight Scout ships (SemiBold to Black). Cairo's Arabic runs a little
+    /// larger than SF's Latin, so it's set a touch smaller to keep the same colour on the page.
+    static func arabic(_ size: CGFloat, weight: Font.Weight) -> Font {
+        let face: String
+        switch weight {
+        case .black: face = "Cairo-Black"
+        case .heavy: face = "Cairo-ExtraBold"
+        case .bold: face = "Cairo-Bold"
+        default: face = "Cairo-SemiBold"
+        }
+        return .custom(face, size: (size * 0.96).rounded(), relativeTo: .body)
+    }
+
+    /// Letter-spacing for Latin only: Arabic letters join, and spacing pulls them apart.
+    static func tracking(_ value: CGFloat) -> CGFloat { AppLanguage.isArabicNow ? 0 : value }
 
     /// Small uppercase labels.
     static let label = Font.system(size: 11, weight: .semibold)
@@ -51,7 +74,7 @@ extension View {
     /// Small uppercase label style used across the app.
     func scoutLabel() -> some View {
         self.font(Theme.label)
-            .tracking(Theme.labelTracking)
+            .tracking(Theme.tracking(Theme.labelTracking))
             .textCase(.uppercase)
             .foregroundStyle(Theme.secondary)
     }

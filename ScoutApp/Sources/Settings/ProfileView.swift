@@ -32,6 +32,8 @@ struct ProfileView: View {
     @ObservedObject private var cloud = CloudSync.shared
     @State private var pick: PhotosPickerItem?
     @State private var syncing = false
+    @State private var confirmDelete = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Form {
@@ -92,6 +94,23 @@ struct ProfileView: View {
                 }
             }
             .listRowBackground(Theme.card)
+
+            Section {
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label("Delete my data", systemImage: "trash")
+                }
+            } footer: {
+                Text("Removes your profile, History, Saved stories and settings from this iPhone and from iCloud, and starts Scout afresh. Scout Plus stays with your Apple account.")
+            }
+            .listRowBackground(Theme.card)
+        }
+        .confirmationDialog("Delete everything Scout keeps about you?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete my data", role: .destructive) {
+                CloudSync.shared.deleteEverything()
+                dismiss()
+            }
+        } message: {
+            Text("This can't be undone.")
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())

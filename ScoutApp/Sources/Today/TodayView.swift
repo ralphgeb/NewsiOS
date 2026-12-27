@@ -73,7 +73,7 @@ struct TodayView: View {
 
     /// "Tuesday 27 October".
     private var subtitle: String {
-        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.current.locale))
     }
 
     // MARK: Order and hiding
@@ -407,7 +407,7 @@ struct CoverCard: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(L(page.title))
                                 .font(Theme.headline(28, weight: .heavy))
-                                .tracking(-0.4)
+                                .tracking(Theme.tracking(-0.4))
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(5)
@@ -427,7 +427,7 @@ struct CoverCard: View {
                     .overlay(alignment: .topLeading) {
                         Text(L(page.label))
                             .font(.system(size: 11, weight: .heavy))
-                            .tracking(1)
+                            .tracking(Theme.tracking(1))
                             .textCase(.uppercase)
                             .padding(.horizontal, 10)
                             .frame(height: 24)

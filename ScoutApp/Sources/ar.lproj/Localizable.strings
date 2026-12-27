@@ -548,3 +548,9 @@
 "Riyadh" = "الرياض";
 "Jeddah" = "جدة";
 "Dubai" = "دبي";
+"Delete my data" = "حذف بياناتي";
+"Removes your profile, History, Saved stories and settings from this iPhone and from iCloud, and starts Scout afresh. Scout Plus stays with your Apple account." = "يحذف ملفك الشخصي وسجلك ومحفوظاتك وإعداداتك من هذا الـ iPhone ومن iCloud، ويبدأ Scout من جديد. يبقى اشتراك Scout Plus مع حساب Apple الخاص بك.";
+"Delete everything Scout keeps about you?" = "حذف كل ما يحفظه Scout عنك؟";
+"This can't be undone." = "لا يمكن التراجع عن ذلك.";
+"Read on %@" = "اقرأ على %@";
+"Now" = "الآن";

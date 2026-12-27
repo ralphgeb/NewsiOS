@@ -238,7 +238,7 @@ struct PlusSheet: View {
     private var offer: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
-                Text("Scout Plus").font(.system(size: 22, weight: .semibold)).tracking(-0.3).foregroundStyle(Theme.text)
+                Text("Scout Plus").font(Theme.title(22, weight: .semibold)).tracking(Theme.tracking(-0.3)).foregroundStyle(Theme.text)
                 Text(reason ?? "Every story, every briefing, every region.")
                     .font(.system(size: 14)).foregroundStyle(Theme.secondary)
                     .multilineTextAlignment(.center)
@@ -305,7 +305,7 @@ struct PlusSheet: View {
                 .font(.system(size: 44, weight: .regular))
                 .foregroundStyle(Theme.accent)
                 .symbolEffect(.bounce, value: step == .done)
-            Text("Welcome to Scout Plus").font(.system(size: 24, weight: .semibold)).tracking(-0.3).foregroundStyle(Theme.text)
+            Text("Welcome to Scout Plus").font(Theme.title(24, weight: .semibold)).tracking(Theme.tracking(-0.3)).foregroundStyle(Theme.text)
             Text("Everything is unlocked.").font(.system(size: 15)).foregroundStyle(Theme.secondary)
         }
         .padding(.vertical, 20)

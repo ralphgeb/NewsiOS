@@ -96,7 +96,7 @@ struct BriefingWidgetView: View {
             Circle().fill(accent).frame(width: 6, height: 6)
             Text(d.topic.title + (d.generated.map { " · \(Format.time($0))" } ?? ""))
                 .font(.system(size: 10, weight: .semibold))
-                .tracking(1)
+                .tracking(Theme.tracking(1))
                 .textCase(.uppercase)
                 .foregroundStyle(text.opacity(0.5))
                 .lineLimit(1)

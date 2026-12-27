@@ -227,7 +227,7 @@ struct PriceList: Decodable {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: d)?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return f.date(from: d)?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.current.locale))
     }
 }
 
@@ -359,7 +359,7 @@ final class StocksStore: ObservableObject {
     var updatedText: String {
         guard let p = file?.pricesUpdated else { return "Prices every 30 minutes" }
         let when = Calendar.current.isDateInToday(p) ? Format.time(p)
-            : p.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            : p.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.current.locale))
         return F("Prices every 30 minutes · last at %@", when)
     }
 

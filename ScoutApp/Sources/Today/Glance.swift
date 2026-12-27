@@ -89,7 +89,7 @@ struct GlanceCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(Int(r.temperature.rounded()))°")
-                            .font(Theme.number(26, weight: .bold)).tracking(-0.8)
+                            .font(Theme.number(26, weight: .bold)).tracking(Theme.tracking(-0.8))
                             .foregroundStyle(Theme.text)
                             .contentTransition(.numericText())
                         if let h = r.high, let l = r.low {
@@ -124,7 +124,7 @@ struct GlanceCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
                 Image(systemName: "tram.fill").font(.system(size: 10, weight: .bold))
-                Text(L(tube.city.network).uppercased()).font(.system(size: 10, weight: .heavy)).tracking(0.8)
+                Text(L(tube.city.network).uppercased()).font(.system(size: 10, weight: .heavy)).tracking(Theme.tracking(0.8))
             }
             .foregroundStyle(Theme.secondary)
             if tube.lines.isEmpty {
@@ -212,7 +212,7 @@ struct GlanceCard: View {
     private func tempSummary(_ hours: [WeatherModel.Hour]) -> String {
         guard let hi = hours.max(by: { $0.temperature < $1.temperature }),
               let lo = hours.min(by: { $0.temperature < $1.temperature }) else { return "Next 24 hours" }
-        let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))) }
+        let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)) }
         return F("Warmest %d° at %@ · coolest %d° at %@", Int(hi.temperature.rounded()), t(hi), Int(lo.temperature.rounded()), t(lo))
     }
 
@@ -220,6 +220,6 @@ struct GlanceCard: View {
         guard let top = hours.max(by: { $0.rainChance < $1.rainChance }), top.rainChance >= 15 else {
             return "No rain expected in the next 24 hours"
         }
-        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))), top.rainChance)
+        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)).locale(AppLanguage.current.locale)), top.rainChance)
     }
 }

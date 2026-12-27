@@ -87,8 +87,8 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("What do you follow?")
-                        .font(.system(size: 26, weight: .semibold))
-                        .tracking(-0.3)
+                        .font(Theme.title(26, weight: .semibold))
+                        .tracking(Theme.tracking(-0.3))
                         .foregroundStyle(Theme.text)
                     Text(store.interests.count < 3
                          ? "Pick three or more topics. For you follows them, with the day's biggest stories mixed in."
@@ -129,8 +129,8 @@ struct OnboardingView: View {
             VStack(spacing: 6) {
                 Reveal(delay: 1.8, duration: 1.8) {
                     Text("Scout")
-                        .font(.system(size: 28, weight: .semibold))
-                        .tracking(-0.3)
+                        .font(Theme.title(28, weight: .semibold))
+                        .tracking(Theme.tracking(-0.3))
                         .foregroundStyle(Theme.text)
                 }
                 Reveal(delay: 3.0, duration: 1.8) {
@@ -149,8 +149,8 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 24) {
             Spacer()
             Text("Start and end your day\nin the know")
-                .font(.system(size: 26, weight: .semibold))
-                .tracking(-0.3)
+                .font(Theme.title(26, weight: .semibold))
+                .tracking(Theme.tracking(-0.3))
                 .foregroundStyle(Theme.text)
                 .padding(.bottom, 4)
             point("sun.horizon", "A briefing every morning",
@@ -171,7 +171,7 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Pick your look")
-                    .font(.system(size: 26, weight: .semibold)).tracking(-0.3).foregroundStyle(Theme.text)
+                    .font(Theme.title(26, weight: .semibold)).tracking(Theme.tracking(-0.3)).foregroundStyle(Theme.text)
                 Text("Tap one to try it. The one you pick is yours to keep; the others come with Scout Plus.")
                     .font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
@@ -238,8 +238,8 @@ struct OnboardingView: View {
             WeatherIcon(name: "partly-day", size: 54)
                 .padding(.bottom, 6)
             Text("Your area")
-                .font(.system(size: 26, weight: .semibold))
-                .tracking(-0.3)
+                .font(Theme.title(26, weight: .semibold))
+                .tracking(Theme.tracking(-0.3))
                 .foregroundStyle(Theme.text)
                 .multilineTextAlignment(.center)
             Text("Scout asks for your location only to show the weather for your area on Today. Just your rough area is used to fetch the forecast, and it isn't kept.\n\nWithout it, Scout shows the weather in London.")

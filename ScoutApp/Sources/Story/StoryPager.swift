@@ -118,7 +118,7 @@ struct StoryPager: View {
                         Button { reading = WebLink(url: url) } label: {
                             HStack(spacing: 7) {
                                 Favicon(host: story.lead?.host, size: 16)
-                                Text(playingNow ? story.outletName : "Read on \(story.outletName)").lineLimit(1)
+                                Text(playingNow ? story.outletName : F("Read on %@", story.outletName)).lineLimit(1)
                                 if !playingNow { Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .bold)) }
                             }
                             .font(.system(size: playingNow ? 13 : 15, weight: .semibold))

@@ -32,7 +32,7 @@ struct PictureKicker: View {
             Text(story.outletCount > 1 ? "· \(story.outletCount) SOURCES" : "· \(story.outletName.uppercased())")
         }
         .font(.system(size: 11, weight: .semibold))
-        .tracking(0.7)
+        .tracking(Theme.tracking(0.7))
         .foregroundStyle(.white.opacity(0.85))
         .lineLimit(1)
     }
@@ -104,14 +104,14 @@ struct BigTile: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
                     if let label {
-                        Text(L(label.uppercased())).font(.system(size: 11, weight: .semibold)).tracking(0.7)
+                        Text(L(label.uppercased())).font(.system(size: 11, weight: .semibold)).tracking(Theme.tracking(0.7))
                             .foregroundStyle(.white.opacity(0.85)).lineLimit(1)
                     } else if let story {
                         PictureKicker(story: story)
                     }
                     Text(L(title))
                         .font(Theme.headline(headline, weight: .heavy))
-                        .tracking(-0.4)
+                        .tracking(Theme.tracking(-0.4))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
                         .lineLimit(4)
@@ -159,7 +159,7 @@ struct StoryCover: View {
                 PictureKicker(story: story)
                 Text(L(story.title))
                     .font(Theme.headline(30, weight: .heavy))
-                    .tracking(-0.5)
+                    .tracking(Theme.tracking(-0.5))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                     .shadow(color: .black.opacity(0.3), radius: 8, y: 2)

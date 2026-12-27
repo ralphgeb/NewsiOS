@@ -18,6 +18,8 @@ struct ScoutApp: App {
 
     init() {
         // English or Arabic: labels, layout direction and the news itself
+        // the simulator screenshots pick a language (-scoutLanguage ar) the way a reader would, so it can still be changed
+        if let l = UserDefaults.standard.string(forKey: "scoutLanguage").flatMap(AppLanguage.init(rawValue:)) { AppLanguage.set(l) }
         LanguageBundle.apply(AppLanguage.current)
         Self.flipUIKit(AppLanguage.current)
         // the Appetize preview build: Scout Plus on from the first launch
@@ -47,6 +49,7 @@ struct ScoutApp: App {
                     RootView().transition(.opacity)
                 } else {
                     OnboardingView { withAnimation(.easeInOut(duration: 0.5)) { onboarded = true } }
+                        .id(language)
                         .transition(.opacity)
                 }
             }
@@ -58,7 +61,7 @@ struct ScoutApp: App {
                 // Arabic reads right to left: SwiftUI mirrors every row, padding and swipe
                 .environment(\.layoutDirection, lang.direction)
                 .environment(\.locale, lang.locale)
-                .id(language)
+                // (a new language rebuilds the pages inside RootView, so an open Settings sheet stays open)
                 // History, Saved, settings and your profile through iCloud (see CloudSync)
                 .task { CloudSync.shared.start(store) }
                 .onChange(of: language) { _, new in
@@ -135,6 +138,7 @@ struct RootView: View {
     @State private var showSettings = false
     @State private var showPlus = false
     @State private var tab = 0
+    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
     /// The iPhone Duo (its screens are far squarer than any other iPhone's); fixed for the device.
     private let foldable = DuoScreen.isFoldable
 
@@ -149,6 +153,8 @@ struct RootView: View {
         }
         // Colors are read when views draw, so a new look rebuilds the pages (the sheet stays open).
         .id(look.appearance)
+        // a new language rebuilds the pages too, under the Settings sheet, which stays open and redraws itself
+        .id(language)
         .sensoryFeedback(.selection, trigger: tab)
         .onChange(of: tab, initial: true) { _, t in TabBarState.shared.currentTab = t; Usage.shared.tabChanged(t) }
         .task { await store.refreshIfStale() }
@@ -160,6 +166,9 @@ struct RootView: View {
                 .environmentObject(look)
                 .environmentObject(weather)
                 .environmentObject(tube)
+                .environment(\.layoutDirection, (AppLanguage(rawValue: language) ?? .english).direction)
+                .environment(\.locale, (AppLanguage(rawValue: language) ?? .english).locale)
+                .id(language)
         }
         .onOpenURL { open($0) }
         // the simulator screenshots start the app on a page (-scoutStartURL scout://stocks)

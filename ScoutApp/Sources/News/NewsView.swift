@@ -281,7 +281,7 @@ struct SectionCover: View {
                                 if !h.label.isEmpty {
                                     Text(L(h.label))
                                         .font(.system(size: 11, weight: .bold))
-                                        .tracking(0.8)
+                                        .tracking(Theme.tracking(0.8))
                                         .textCase(.uppercase)
                                         .foregroundStyle(Theme.accent)
                                 }

@@ -67,6 +67,31 @@ final class CloudSync: ObservableObject {
     /// Settings › Sync now.
     func syncNow() { kv.synchronize(); pull(); pushAll() }
 
+    /// Delete my data: everything Scout keeps about you, on this phone and in iCloud. Scout Plus stays
+    /// with your Apple account, and the app's language stays as it is. The welcome shows again.
+    func deleteEverything() {
+        pushWork?.cancel()
+        merging = true
+        for key in kv.dictionaryRepresentation.keys { kv.removeObject(forKey: key) }
+        kv.synchronize()
+        store?.eraseAll()
+        Profile.shared.erase()
+        let keep = AppLanguage.current
+        for key in Self.settingKeys + ["icloud.settingsAt", "icloud.lastSync", "profile.at", "icloud.historyClearedAt", "icloud.unsaved"] {
+            UserDefaults.standard.removeObject(forKey: key)
+            Shared.defaults.removeObject(forKey: key)
+        }
+        // the anonymous usage counts start again under a new random id
+        for key in UserDefaults.standard.dictionaryRepresentation().keys where key.hasPrefix("usage.") {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        AppLanguage.set(keep)
+        lastSync = nil
+        merging = false
+        Shared.defaults.set(false, forKey: "onboarded")
+        UserDefaults.standard.set(false, forKey: "onboarded")
+    }
+
     /// History, Saved or the profile changed on this phone.
     func changed() { schedulePush() }
 
@@ -215,6 +240,14 @@ final class Profile: ObservableObject {
     var initials: String {
         let parts = name.split(separator: " ").prefix(2)
         return parts.compactMap(\.first).map(String.init).joined().uppercased()
+    }
+
+    /// Delete my data: no name, no picture (iCloud's copy is cleared by CloudSync).
+    func erase() {
+        name = ""
+        photo = nil
+        try? FileManager.default.removeItem(at: Self.photoURL)
+        UserDefaults.standard.removeObject(forKey: "profile.name")
     }
 
     func setPhoto(_ image: UIImage?) {

@@ -133,7 +133,7 @@ struct ListenWidgetView: View {
     private var label: some View {
         HStack(spacing: 6) {
             Image(systemName: "headphones").font(.system(size: 9, weight: .bold)).foregroundStyle(accent)
-            Text("Listen").font(.system(size: 10, weight: .semibold)).tracking(1).textCase(.uppercase)
+            Text("Listen").font(.system(size: 10, weight: .semibold)).tracking(Theme.tracking(1)).textCase(.uppercase)
                 .foregroundStyle(text.opacity(0.5))
         }
     }

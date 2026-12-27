@@ -228,12 +228,15 @@ struct SettingsView: View {
 
     private var languageSection: some View {
         Section {
-            Picker(selection: $language) {
+            // the new language is in place before anything redraws: the whole app, this page included, turns at once
+            Picker(selection: Binding(get: { language }, set: { new in
+                AppLanguage.set(AppLanguage(rawValue: new) ?? .english)
+                withAnimation(.easeInOut(duration: 0.25)) { language = new }
+            })) {
                 ForEach(AppLanguage.allCases) { l in Text(verbatim: l.nativeName).tag(l.rawValue) }
             } label: {
                 Label { Text("Language") } icon: { Image(systemName: "globe") }
             }
-            .onChange(of: language) { _, new in AppLanguage.set(AppLanguage(rawValue: new) ?? .english) }
         } footer: {
             Text("The whole app, the briefings and every story, in English or Arabic.")
         }
@@ -284,7 +287,7 @@ struct SettingsView: View {
     }
 
     private var sinceText: String {
-        since > 0 ? "Since \(Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated)))" : "Active"
+        since > 0 ? "Since \(Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale)))" : "Active"
     }
 
     // MARK: News
@@ -358,7 +361,7 @@ struct SettingsView: View {
             if let message = store.lastError {
                 Text(L(message)).font(.footnote).foregroundStyle(Theme.accent)
             }
-            row("Last update", store.updated.map { $0.formatted(.dateTime.weekday(.abbreviated).hour().minute()) } ?? "–")
+            row("Last update", store.updated.map { $0.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.current.locale)) } ?? "–")
             row("Stories", store.stories.count.formatted())
         } header: {
             Text("Updates")
@@ -710,7 +713,7 @@ struct CustomColorsView: View {
                             Text("The day's biggest stories, at a glance").font(Theme.headline(17)).foregroundStyle(Theme.text)
                         }
                     }
-                    Text("Top stories").font(.system(size: 20, weight: .heavy)).foregroundStyle(Theme.accent)
+                    Text("Top stories").font(Theme.title(20, weight: .heavy)).foregroundStyle(Theme.accent)
                     Text("Times and sources use a lighter shade of the text color.")
                         .font(.system(size: 13)).foregroundStyle(Theme.secondary)
                     HStack(spacing: 8) {

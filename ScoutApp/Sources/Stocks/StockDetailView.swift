@@ -149,7 +149,7 @@ struct StockDetailView: View {
                 Monogram(name: q?.displayName ?? route.name, ticker: symbol)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(q?.displayName ?? route.name ?? symbol)
-                        .font(.system(size: 22, weight: .heavy)).tracking(-0.3)
+                        .font(Theme.title(22, weight: .heavy)).tracking(Theme.tracking(-0.3))
                         .foregroundStyle(Theme.text).lineLimit(2)
                     Text([symbol, q?.exchange, q?.currency].compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary)
@@ -157,7 +157,7 @@ struct StockDetailView: View {
             }
             Text(L(StockFormat.price(value, q)))
                 .font(Theme.number(46, weight: .heavy))
-                .tracking(-1)
+                .tracking(Theme.tracking(-1))
                 .foregroundStyle(Theme.text)
                 .contentTransition(.numericText())
                 .padding(.top, 6)
@@ -178,7 +178,7 @@ struct StockDetailView: View {
         switch range {
         case .day:
             guard let t = q?.updatedAt else { return "Today" }
-            let when = Calendar.current.isDateInToday(t) ? Format.time(t) : t.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            let when = Calendar.current.isDateInToday(t) ? Format.time(t) : t.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.current.locale))
             return q?.marketState == "REGULAR" ? "Today · at \(when)" : "At close · \(when)"
         case .month: return "Past month"
         case .year: return "Past year"
@@ -187,8 +187,8 @@ struct StockDetailView: View {
 
     private func label(for date: Date) -> String {
         switch range {
-        case .day: return date.formatted(date: .omitted, time: .shortened)
-        default: return date.formatted(.dateTime.day().month(.abbreviated).year())
+        case .day: return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.current.locale))
+        default: return date.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguage.current.locale))
         }
     }
 
