@@ -7,6 +7,12 @@ name: Scout – App Store screenshots (simulator)
 # ScoutApp/tools/appstore/make.py lays them out as App Store pages.
 on:
   workflow_dispatch:
+    inputs:
+      language:
+        description: "App language for the pictures (ar = Arabic, right to left, weather in Riyadh; saved in shots-ar)"
+        type: choice
+        options: [en, ar]
+        default: en
 
 permissions:
   contents: write
@@ -43,13 +49,19 @@ jobs:
           xcodebuild build -project Scout.xcodeproj -scheme Scout -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-            OTHER_SWIFT_FLAGS='$(inherited) -DDEMO_UNLOCKED' 2>&1 | tail -5
+            OTHER_SWIFT_FLAGS='$(inherited) -DDEMO_UNLOCKED' > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u | head -100; exit 1; }
+          tail -3 build.log
 
       - name: Photograph each page on an iPhone 17 Pro
         run: |
           set +e
           APP=$(ls -d ScoutApp/build/Build/Products/Debug-iphonesimulator/Scout.app)
-          OUT=ScoutApp/tools/appstore/shots
+          LANG_ARGS=(); OUT=ScoutApp/tools/appstore/shots; LAT=51.5072; LON=-0.1276
+          if [ "${{ inputs.language }}" = "ar" ]; then
+            LANG_ARGS=(-scout.language ar -AppleLanguages "(ar)" -AppleLocale ar_SA)
+            OUT=ScoutApp/tools/appstore/shots-ar; LAT=24.7136; LON=46.6753
+          fi
           rm -rf "$OUT"; mkdir -p "$OUT"
           # the day's biggest story with a picture, for the story page
           STORY=$(curl -s https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json | python3 -c "
@@ -70,8 +82,8 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryLevel 100 --batteryState charged --cellularBars 4 --wifiBars 3 --operatorName ""
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl privacy "$UDID" grant location com.ralphgeb.scout
-          xcrun simctl location "$UDID" set 51.5072,-0.1276
-          launch() { xcrun simctl terminate "$UDID" com.ralphgeb.scout 2>/dev/null; xcrun simctl launch "$UDID" com.ralphgeb.scout -onboarded YES "$@"; sleep 25; }
+          xcrun simctl location "$UDID" set $LAT,$LON
+          launch() { xcrun simctl terminate "$UDID" com.ralphgeb.scout 2>/dev/null; xcrun simctl launch "$UDID" com.ralphgeb.scout -onboarded YES "${LANG_ARGS[@]}" "$@"; sleep 25; }
           shot() { xcrun simctl io "$UDID" screenshot "$OUT/$1.png"; echo "$1: $(sips -g pixelWidth -g pixelHeight "$OUT/$1.png" | tail -2 | tr -s ' ' | tr '\n' ' ')"; }
           # a first launch to warm up (fonts, the news and the pictures get cached)
           launch -scoutTab 0
@@ -98,13 +110,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scout-appstore-shots
-          path: ScoutApp/tools/appstore/shots
+          name: scout-appstore-shots-${{ inputs.language || 'en' }}
+          path: ScoutApp/tools/appstore/shots*
 
       - name: Save the pictures on this branch
         if: always()
         run: |
           git config user.name "scout-screens-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ScoutApp/tools/appstore/shots
+          git add -A ScoutApp/tools/appstore/shots ScoutApp/tools/appstore/shots-ar
           git diff --cached --quiet || { git commit -m "Scout: simulator screenshots for the App Store pages" && git pull --rebase && git push; }
