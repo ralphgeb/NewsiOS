@@ -1,9 +1,9 @@
 name: Scout – App Store listing
 
-# Run by hand. "show" prints the listing as App Store Connect has it. "apply" renders the 6.3"
-# App Store pages from the simulator screenshots on this branch (English and Arabic), then makes
-# the version in ScoutApp/tools/appstore/listing.json, writes every language's text, uploads the
-# pages and attaches the build. Nothing is submitted for review.
+# Run by hand. "show" prints the listing as App Store Connect has it. "apply" makes the version in
+# ScoutApp/tools/appstore/listing.json, writes every language's text, uploads the App Store pages
+# saved in ScoutApp/tools/appstore/store (made by make.py) and attaches the build.
+# Nothing is submitted for review.
 on:
   workflow_dispatch:
     inputs:
@@ -26,20 +26,6 @@ jobs:
       - name: Show the listing
         if: inputs.mode == 'show'
         run: python3 .github/scripts/appstore_listing.py show
-      - name: Render the 6.3-inch pages, English and Arabic
-        if: inputs.mode == 'apply'
-        working-directory: ScoutApp
-        run: |
-          npm install --no-save playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          export NODE_PATH=$PWD/node_modules
-          python3 tools/appstore/make.py /tmp/pages-en 6.3
-          SCOUT_LANG=ar python3 tools/appstore/make.py /tmp/pages-ar 6.3
-          ls /tmp/pages-en/6.3 /tmp/pages-ar/6.3
-      - uses: actions/upload-artifact@v4
-        if: inputs.mode == 'apply'
-        with:
-          name: scout-appstore-pages-6.3
-          path: /tmp/pages-*/6.3
       - name: Write the listing and upload the pages
         if: inputs.mode == 'apply'
         run: python3 .github/scripts/appstore_listing.py apply ScoutApp/tools/appstore/listing.json
