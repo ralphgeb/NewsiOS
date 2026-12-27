@@ -420,11 +420,11 @@ struct WeatherCard: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     if let h = r.high, let l = r.low {
-                        Text("H \(Int(h.rounded()))°  L \(Int(l.rounded()))°")
+                        Text(F("H %@  L %@", "\(Int(h.rounded()))°", "\(Int(l.rounded()))°"))
                             .font(Theme.number(13, weight: .medium)).foregroundStyle(Theme.secondary)
                     }
                     if let rain = r.rainChance, rain >= 20 {
-                        Text("\(rain)% rain").font(Theme.number(13, weight: .medium)).foregroundStyle(Theme.accent)
+                        Text(F("%@ rain", "\(rain)%")).font(Theme.number(13, weight: .medium)).foregroundStyle(Theme.accent)
                     }
                 }
             }

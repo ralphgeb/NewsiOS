@@ -698,7 +698,7 @@ struct CustomColorsView: View {
                 ColorPicker("Cards", selection: colorBinding(\.card), supportsOpacity: false)
                 Toggle("Same colors in Light and Dark", isOn: $look.appearance.sameInBoth)
             } footer: {
-                Text("For \(look.appearance.sameInBoth ? "Light and Dark mode" : (scheme == .dark ? "Dark mode" : "Light mode")).")
+                Text(F("For %@.", L(look.appearance.sameInBoth ? "Light and Dark mode" : (scheme == .dark ? "Dark mode" : "Light mode"))))
             }
             .listRowBackground(Theme.card)
 

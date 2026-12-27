@@ -39,14 +39,24 @@ enum TransitCity: String, CaseIterable, Identifiable {
         return pick == .automatic ? guess() : pick
     }
 
+    /// Scout has a metro for where you are: near London, New York or Paris (by the last location iOS
+    /// already has), or, with no location, a phone set to the UK, the US or France.
+    static var servesHere: Bool {
+        if let here = CLLocationManager().location {
+            return centres.contains { here.distance(from: $0.1) < 100_000 }
+        }
+        return ["GB", "US", "FR"].contains(Locale.current.region?.identifier ?? "GB")
+    }
+
+    private static let centres: [(TransitCity, CLLocation)] = [
+        (.london, CLLocation(latitude: 51.5072, longitude: -0.1276)),
+        (.nyc, CLLocation(latitude: 40.7128, longitude: -74.0060)),
+        (.paris, CLLocation(latitude: 48.8566, longitude: 2.3522)),
+    ]
+
     /// The nearest of the three if the iPhone was within about 100 km of it, otherwise its time zone.
     /// Uses the last location iOS already has, so it never asks for permission itself.
     private static func guess() -> TransitCity {
-        let centres: [(TransitCity, CLLocation)] = [
-            (.london, CLLocation(latitude: 51.5072, longitude: -0.1276)),
-            (.nyc, CLLocation(latitude: 40.7128, longitude: -74.0060)),
-            (.paris, CLLocation(latitude: 48.8566, longitude: 2.3522)),
-        ]
         if let here = CLLocationManager().location,
            let near = centres.min(by: { here.distance(from: $0.1) < here.distance(from: $1.1) }),
            here.distance(from: near.1) < 100_000 {

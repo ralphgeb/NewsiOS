@@ -111,11 +111,21 @@ targets:
         # code shared with the app checks this to leave out app-only parts (the Listen player)
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET"
 
+# Scout builds, runs and uploads the app; its test is the language switch (UITests).
 schemes:
-  ScoutUITests:
+  Scout:
     build:
       targets:
         Scout: all
         ScoutUITests: [test]
+    run:
+      config: Debug
     test:
+      config: Debug
       targets: [ScoutUITests]
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

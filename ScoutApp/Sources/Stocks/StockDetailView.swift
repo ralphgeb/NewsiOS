@@ -177,11 +177,11 @@ struct StockDetailView: View {
     private func rangeLabel(_ q: Quote?) -> String {
         switch range {
         case .day:
-            guard let t = q?.updatedAt else { return "Today" }
+            guard let t = q?.updatedAt else { return L("Today") }
             let when = Calendar.current.isDateInToday(t) ? Format.time(t) : t.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.current.locale))
-            return q?.marketState == "REGULAR" ? "Today · at \(when)" : "At close · \(when)"
-        case .month: return "Past month"
-        case .year: return "Past year"
+            return q?.marketState == "REGULAR" ? F("Today · at %@", when) : F("At close · %@", when)
+        case .month: return L("Past month")
+        case .year: return L("Past year")
         }
     }
 
@@ -302,7 +302,7 @@ struct StockDetailView: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 18), GridItem(.flexible(), spacing: 18)], alignment: .leading, spacing: 12) {
                     ForEach(shown.indices, id: \.self) { i in
                         HStack {
-                            Text(shown[i].0).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
+                            Text(L(shown[i].0)).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
                             Spacer(minLength: 4)
                             Text(shown[i].1).font(Theme.number(14, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1)
                         }
@@ -336,7 +336,7 @@ struct StockDetailView: View {
                 }
                 Text(L(text)).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 if let g = s.generated {
-                    Text("Scout AI · \(Format.ago(g).lowercased())").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.tertiary)
+                    Text(verbatim: "Scout AI · " + Format.ago(g).lowercased()).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.tertiary)
                 }
             }
             .scoutCard()

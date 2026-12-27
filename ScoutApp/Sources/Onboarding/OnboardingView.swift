@@ -48,7 +48,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(page < 4 ? "Next" : "Continue")
-                        Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "arrow.forward").font(.system(size: 13, weight: .semibold))   // points left in Arabic
                     }
                     .font(.system(size: 15, weight: .semibold))
                     .padding(.horizontal, 18)
