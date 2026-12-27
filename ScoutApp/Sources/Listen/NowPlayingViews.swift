@@ -169,7 +169,7 @@ struct NowPlayingBar: View {
                     HStack(spacing: small ? 8 : 10) {
                         thumb(now, size: small ? 28 : 36)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(now.title).font(.system(size: small ? 12.5 : 13, weight: .semibold))
+                            Text(L(now.title)).font(.system(size: small ? 12.5 : 13, weight: .semibold))
                                 .foregroundStyle(Theme.text).lineLimit(1)
                             if !small {
                                 Text(speaker.preparing ? "Getting it ready…" : now.subtitle)
@@ -441,7 +441,7 @@ struct PlayMyBriefings: View {
                         .foregroundStyle(Theme.accent)
                         Text(on ? "Playing now" : mine ? "Carry on listening" : words.0)
                             .font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.text)
-                        Text(on || mine || embedded ? sections.map(\.title).joined(separator: " · ") : "\(minutes) min · \(sections.map(\.title).joined(separator: ", "))")
+                        Text(on || mine || embedded ? sections.map(\.title).joined(separator: " · ") : F("%d min · %@", minutes, sections.map(\.title).joined(separator: L(", "))))
                             .font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -477,7 +477,7 @@ struct PlayMyBriefings: View {
         var titles: [(title: String, subtitle: String)] = []
         for (i, topic) in sections.enumerated() {
             guard let brief = store.briefing.section(topic), let main = index.url(topic.rawValue, BriefingListen.voice) else { continue }
-            let label = "\(topic.title) briefing"
+            let label = F("%@ briefing", topic.title)
             if urls.isEmpty, Intro.due, let intro = index.url(topic.rawValue, "intro") {
                 Intro.markPlayed()
                 urls.append(intro); titles.append((brief.title, label))
@@ -488,8 +488,8 @@ struct PlayMyBriefings: View {
         }
         guard !urls.isEmpty else { return }
         let first = sections.first.flatMap { store.briefing.section($0) }
-        speaker.play(id, title: "Your briefings", urls: urls,
-                     info: NowPlaying(title: first?.title ?? "Your briefings", subtitle: "Your \(Intro.edition.lowercased()) briefing", cover: true), titles: titles)
+        speaker.play(id, title: L("Your briefings"), urls: urls,
+                     info: NowPlaying(title: first?.title ?? L("Your briefings"), subtitle: L("Your \(Intro.edition.lowercased()) briefing"), cover: true), titles: titles)
         lastPlayed = Intro.current
         Stats.played("briefing", id: "all", title: "Play my briefings")
     }

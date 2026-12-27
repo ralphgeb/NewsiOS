@@ -80,20 +80,20 @@ extension Format {
         let cal = Calendar.current
         let h = cal.component(.hour, from: date)
         let part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"
-        if cal.isDateInToday(date) { return "Your \(part) briefing" }
-        if cal.isDateInYesterday(date) { return "Yesterday's \(part) briefing" }
-        return "Your briefing from \(date.formatted(.dateTime.weekday(.wide)))"
+        if cal.isDateInToday(date) { return L("Your \(part) briefing") }
+        if cal.isDateInYesterday(date) { return L("Yesterday's \(part) briefing") }
+        return F("Your briefing from %@", date.formatted(.dateTime.weekday(.wide).locale(AppLanguage.current.locale)))
     }
 
     /// "Just now", "12m ago", "3h ago", "Yesterday", "4d ago"
     static func ago(_ date: Date?) -> String {
         guard let date, date != .distantPast else { return "" }
         let s = Date.now.timeIntervalSince(date)
-        if s < 60 { return "Just now" }
-        if s < 3600 { return "\(Int(s / 60))m ago" }
-        if s < 86400 { return "\(Int(s / 3600))h ago" }
+        if s < 60 { return L("Just now") }
+        if s < 3600 { return F("%dm ago", Int(s / 60)) }
+        if s < 86400 { return F("%dh ago", Int(s / 3600)) }
         let d = Int(s / 86400)
-        return d == 1 ? "Yesterday" : "\(d)d ago"
+        return d == 1 ? L("Yesterday") : F("%dd ago", d)
     }
 }
 
@@ -246,7 +246,7 @@ struct SourceLine: View {
     var body: some View {
         HStack(spacing: 5) {
             Favicon(host: story.lead?.host)
-            Text(story.outletName)
+            Text(L(story.outletName))
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.text.opacity(0.75))
                 .lineLimit(1)
@@ -287,7 +287,7 @@ struct TickerChips: View {
                     HStack(spacing: 3) {
                         Image(systemName: Direction.arrow(k.direction)).font(.system(size: 8, weight: .bold))
                             .foregroundStyle(k.direction == "down" ? Theme.accent : Theme.ink)
-                        Text(k.ticker).font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        Text(L(k.ticker)).font(.system(size: 11, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.text.opacity(0.75))
                     }
                     .padding(.horizontal, 6)
@@ -311,7 +311,7 @@ struct SectionHead: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title)
+                Text(L(title))
                     .font(.system(size: 26, weight: .heavy))
                     .tracking(-0.5)
                     .foregroundStyle(Theme.accent)
@@ -319,11 +319,11 @@ struct SectionHead: View {
                     .minimumScaleFactor(0.8)
                 Spacer()
                 if let detail {
-                    Text(detail).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
+                    Text(L(detail)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
                 }
             }
             if let subtitle {
-                Text(subtitle).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
+                Text(L(subtitle)).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
             }
         }
         .padding(.horizontal, 2)
@@ -420,15 +420,15 @@ struct StoryRow: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 SourceLine(story: story)
-                Text(story.title)
+                Text(L(story.title))
                     .font(Theme.headline(16.5))
                     .foregroundStyle(Theme.text)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
                 if let text, !text.isEmpty {
-                    Text(text).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(3)
+                    Text(L(text)).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(3)
                 }
-                Text(Format.ago(story.published)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                Text(L(Format.ago(story.published))).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
             }
         }
     }
@@ -500,8 +500,8 @@ struct EmptyCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 26, weight: .light)).foregroundStyle(Theme.tertiary)
-            Text(title).font(Theme.headline(18)).foregroundStyle(Theme.text)
-            Text(text).font(.system(size: 14)).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
+            Text(L(title)).font(Theme.headline(18)).foregroundStyle(Theme.text)
+            Text(L(text)).font(.system(size: 14)).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
         }
         .padding(.vertical, 36)
         .padding(.horizontal, 24)
@@ -542,7 +542,7 @@ struct CapsuleSwitcher<Item: Hashable & Identifiable>: View {
                         withAnimation(.snappy) { selection = item }
                     } label: {
                         HStack(spacing: 5) {
-                            Text(title(item))
+                            Text(L(title(item)))
                             if badge(item) > 0 {
                                 Text("\(badge(item))")
                                     .font(.system(size: 11, weight: .bold))

@@ -205,8 +205,8 @@ struct ListenWidgetView: View {
         HStack(alignment: .top, spacing: 4) {
             VStack(alignment: .leading, spacing: 5) {
                 label
-                Text(topic.title).font(Theme.headline(17, weight: .bold)).foregroundStyle(text)
-                Text(entry.titles[topic.rawValue] ?? "Your briefing arrives by 6:00")
+                Text(L(topic.title)).font(Theme.headline(17, weight: .bold)).foregroundStyle(text)
+                Text(entry.titles[topic.rawValue] ?? F("Your briefing arrives by %@", BriefingTime.local))
                     .font(.system(size: 11.5)).foregroundStyle(text.opacity(0.6)).lineLimit(3)
                 Spacer(minLength: 0)
                 play(size: 44)
@@ -221,7 +221,7 @@ struct ListenWidgetView: View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
                 label
-                Text(topic.title).font(Theme.headline(17, weight: .bold)).foregroundStyle(text)
+                Text(L(topic.title)).font(Theme.headline(17, weight: .bold)).foregroundStyle(text)
                 Spacer(minLength: 0)
                 play(size: 44)
             }
@@ -229,7 +229,7 @@ struct ListenWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.titles[topic.rawValue] ?? "Your \(topic.title) briefing")
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(text).lineLimit(2)
-                Text(entry.summaries[topic.rawValue] ?? "Briefings arrive by 6:00 each morning.")
+                Text(entry.summaries[topic.rawValue] ?? F("Briefings arrive by %@ each morning.", BriefingTime.local))
                     .font(.system(size: 11.5)).lineSpacing(1).foregroundStyle(text.opacity(0.62))
                     .lineLimit(5)
                 Spacer(minLength: 0)

@@ -28,7 +28,7 @@ struct PictureKicker: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "bolt.fill").font(.system(size: 10, weight: .bold))
-            Text(story.isDeveloping ? "UPDATED \(Format.ago(story.latestReport).uppercased())" : Format.ago(story.published).uppercased())
+            Text(verbatim: story.isDeveloping ? F("Updated %@", Format.ago(story.latestReport)).uppercased() : Format.ago(story.published).uppercased())
             Text(story.outletCount > 1 ? "· \(story.outletCount) SOURCES" : "· \(story.outletName.uppercased())")
         }
         .font(.system(size: 11, weight: .semibold))
@@ -104,12 +104,12 @@ struct BigTile: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
                     if let label {
-                        Text(label.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.7)
+                        Text(L(label.uppercased())).font(.system(size: 11, weight: .semibold)).tracking(0.7)
                             .foregroundStyle(.white.opacity(0.85)).lineLimit(1)
                     } else if let story {
                         PictureKicker(story: story)
                     }
-                    Text(title)
+                    Text(L(title))
                         .font(Theme.headline(headline, weight: .heavy))
                         .tracking(-0.4)
                         .foregroundStyle(.white)
@@ -128,7 +128,7 @@ struct BigTile: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let text, !text.isEmpty {
-                Text(text).font(.system(size: 15)).lineSpacing(2).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(3)
+                Text(L(text)).font(.system(size: 15)).lineSpacing(2).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(3)
                     .multilineTextAlignment(.leading)
                     .padding(.trailing, trailingRoom)
             }
@@ -157,7 +157,7 @@ struct StoryCover: View {
             PictureShade(top: 0.45, bottom: 0.92, from: 0.3)
             VStack(alignment: .leading, spacing: 10) {
                 PictureKicker(story: story)
-                Text(story.title)
+                Text(L(story.title))
                     .font(Theme.headline(30, weight: .heavy))
                     .tracking(-0.5)
                     .foregroundStyle(.white)

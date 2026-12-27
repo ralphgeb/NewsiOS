@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Scout";
+"CFBundleName" = "Scout";
+"NSLocationWhenInUseUsageDescription" = "يستخدم Scout موقعك فقط لعرض طقس منطقتك في «اليوم». تُستخدم منطقتك التقريبية فقط ولا يتم الاحتفاظ بها.";

@@ -180,7 +180,7 @@ struct DuoRail: View {
                             .frame(width: 44, height: 44)
                             .background(on ? Theme.accent : .clear, in: Circle())
                             .foregroundStyle(on ? .white : Theme.text)
-                        Text(title)
+                        Text(L(title))
                             .font(.system(size: 9.5, weight: .semibold))
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? Theme.text : Theme.secondary)

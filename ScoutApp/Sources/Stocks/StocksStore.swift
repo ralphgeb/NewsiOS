@@ -354,7 +354,7 @@ final class StocksStore: ObservableObject {
         guard let p = file?.pricesUpdated else { return "Prices every 30 minutes" }
         let when = Calendar.current.isDateInToday(p) ? Format.time(p)
             : p.formatted(.dateTime.weekday(.abbreviated).hour().minute())
-        return "Prices every 30 minutes · last at \(when)"
+        return F("Prices every 30 minutes · last at %@", when)
     }
 
     // MARK: Updating

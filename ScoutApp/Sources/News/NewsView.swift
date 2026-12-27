@@ -179,7 +179,7 @@ struct NewsView: View {
     /// The latest stories, in groups with a picture story between them.
     @ViewBuilder
     private func latestBlock(all: [Story], items: [Story], hero: Story?, seq: [String]) -> some View {
-        SectionHead(title: "Latest", detail: "\(all.count) stories")
+        SectionHead(title: "Latest", detail: F("%d stories", all.count))
         // without Scout Plus, the first group of stories is open and everything from the
         // first big picture card down is locked
         ForEach(Array(chunks(items.filter { $0.id != hero?.id }).enumerated()), id: \.element.id) { i, chunk in
@@ -279,13 +279,13 @@ struct SectionCover: View {
                             Capsule().fill(Theme.accent).frame(width: 3).frame(maxHeight: .infinity)
                             VStack(alignment: .leading, spacing: 5) {
                                 if !h.label.isEmpty {
-                                    Text(h.label)
+                                    Text(L(h.label))
                                         .font(.system(size: 11, weight: .bold))
                                         .tracking(0.8)
                                         .textCase(.uppercase)
                                         .foregroundStyle(Theme.accent)
                                 }
-                                Text(h.text)
+                                Text(L(h.text))
                                     .font(.system(size: 15, weight: .medium))
                                     .foregroundStyle(Theme.text)
                                     .multilineTextAlignment(.leading)
@@ -293,7 +293,7 @@ struct SectionCover: View {
                             }
                             Spacer(minLength: 0)
                             if story != nil {
-                                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                                Image(systemName: "chevron.forward").font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(Theme.tertiary)
                                     .padding(.top, 2)
                             }
@@ -318,7 +318,7 @@ struct SectionCover: View {
 
     private var moversCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(topic.moversTitle).scoutLabel()
+            Text(L(topic.moversTitle)).scoutLabel()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(brief.movers) { m in
@@ -327,11 +327,11 @@ struct SectionCover: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: Direction.arrow(m.direction)).font(.system(size: 9, weight: .bold))
                                         .foregroundStyle(m.direction == "down" ? Theme.accent : Theme.ink)
-                                    Text(m.ticker).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Theme.text)
+                                    Text(L(m.ticker)).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Theme.text)
                                 }
                                 Text(m.name ?? "").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
                                 if let note = m.note {
-                                    Text(note).font(.system(size: 11)).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(3)
+                                    Text(L(note)).font(.system(size: 11)).foregroundStyle(Theme.text.opacity(0.7)).lineLimit(3)
                                         .multilineTextAlignment(.leading)
                                 }
                             }

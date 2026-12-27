@@ -258,7 +258,7 @@ struct PageHeader: View {
         let ready = pull > 64
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
+                Text(L(title))
                     .font(.system(size: 32, weight: .heavy))
                     .tracking(-0.6)
                     .foregroundStyle(Theme.text)

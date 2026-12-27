@@ -155,7 +155,7 @@ struct StockDetailView: View {
                         .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary)
                 }
             }
-            Text(StockFormat.price(value, q))
+            Text(L(StockFormat.price(value, q)))
                 .font(Theme.number(46, weight: .heavy))
                 .tracking(-1)
                 .foregroundStyle(Theme.text)
@@ -256,13 +256,14 @@ struct StockDetailView: View {
                 }
             }
             .frame(height: 220)
+            .environment(\.layoutDirection, .leftToRight)   // prices run left to right, as on every market chart
 
             HStack(spacing: 4) {
                 ForEach(ChartRange.allCases) { r in
                     Button {
                         withAnimation(.snappy) { range = r; selected = nil }
                     } label: {
-                        Text(r.rawValue)
+                        Text(L(r.rawValue))
                             .font(.system(size: 13, weight: .bold))
                             .frame(maxWidth: .infinity).frame(height: 30)
                             .background(range == r ? Theme.ink : Color.clear, in: Capsule())
@@ -323,7 +324,7 @@ struct StockDetailView: View {
                     Text("What's happening").scoutLabel()
                     Spacer()
                     if let sentiment = s.sentiment {
-                        Text(sentiment.capitalized)
+                        Text(L(sentiment.capitalized))
                             .font(.system(size: 11, weight: .bold))
                             .padding(.horizontal, 8).frame(height: 20)
                             .background(sentiment == "negative" ? Theme.accent.opacity(0.15) : Theme.track, in: Capsule())
@@ -331,9 +332,9 @@ struct StockDetailView: View {
                     }
                 }
                 if let h = s.headline {
-                    Text(h).font(Theme.headline(20, weight: .heavy)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                    Text(L(h)).font(Theme.headline(20, weight: .heavy)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(text).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(L(text)).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 if let g = s.generated {
                     Text("Scout AI · \(Format.ago(g).lowercased())").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.tertiary)
                 }
@@ -346,9 +347,9 @@ struct StockDetailView: View {
                     Text("What's happening").scoutLabel()
                 }
                 if let h = l.headline {
-                    Text(h).font(Theme.headline(20, weight: .heavy)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                    Text(L(h)).font(Theme.headline(20, weight: .heavy)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(l.text).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(L(l.text)).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 Text("Written on this iPhone by Apple Intelligence. Scout's own summary replaces it once it's ready.")
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.tertiary)
             }
@@ -383,7 +384,7 @@ struct StockDetailView: View {
                         if let u = Story.web(h.link) { reading = WebLink(url: u) }
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(h.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text(L(h.title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
                                 .multilineTextAlignment(.leading)
                             Text([h.source, Format.ago(h.published)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                                 .font(.system(size: 12)).foregroundStyle(Theme.tertiary)

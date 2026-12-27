@@ -13,9 +13,13 @@ struct ScoutApp: App {
     @StateObject private var tube = TubeService()
     @StateObject private var stocks = StocksStore()
     @AppStorage("onboarded") private var onboarded = false
+    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
     private static let refreshID = "com.ralphgeb.scout.refresh"
 
     init() {
+        // English or Arabic: labels, layout direction and the news itself
+        LanguageBundle.apply(AppLanguage.current)
+        Self.flipUIKit(AppLanguage.current)
         // the Appetize preview build: Scout Plus on from the first launch
         if Plus.demoUnlocked { UserDefaults.standard.set(true, forKey: Plus.key) }
         // listens for App Store transactions (Scout Plus) from launch
@@ -51,6 +55,17 @@ struct ScoutApp: App {
                 .environmentObject(weather)
                 .environmentObject(tube)
                 .environmentObject(stocks)
+                // Arabic reads right to left: SwiftUI mirrors every row, padding and swipe
+                .environment(\.layoutDirection, lang.direction)
+                .environment(\.locale, lang.locale)
+                .id(language)
+                // History, Saved, settings and your profile through iCloud (see CloudSync)
+                .task { CloudSync.shared.start(store) }
+                .onChange(of: language) { _, new in
+                    LanguageBundle.apply(AppLanguage(rawValue: new) ?? .english)
+                    Self.flipUIKit(AppLanguage(rawValue: new) ?? .english)
+                    store.languageChanged()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -73,6 +88,13 @@ struct ScoutApp: App {
                 break
             }
         }
+    }
+
+    private var lang: AppLanguage { AppLanguage(rawValue: language) ?? .english }
+
+    /// The parts SwiftUI hands to UIKit (tab bar, navigation bars, sheets) mirror too.
+    static func flipUIKit(_ l: AppLanguage) {
+        UIView.appearance().semanticContentAttribute = l.isArabic ? .forceRightToLeft : .forceLeftToRight
     }
 
     static func scheduleRefresh() {

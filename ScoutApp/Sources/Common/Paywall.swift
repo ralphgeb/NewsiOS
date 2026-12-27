@@ -268,7 +268,7 @@ struct PlusSheet: View {
                     .buttonStyle(PressStyle())
                     .disabled(step == .paying)
                     if let problem {
-                        Text(problem)
+                        Text(L(problem))
                             .font(.system(size: 12)).foregroundStyle(Theme.accent)
                             .multilineTextAlignment(.center)
                     }
@@ -289,7 +289,7 @@ struct PlusSheet: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.secondary)
                     if let restoreNote {
-                        Text(restoreNote).font(.system(size: 12)).foregroundStyle(Theme.accent)
+                        Text(L(restoreNote)).font(.system(size: 12)).foregroundStyle(Theme.accent)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -337,7 +337,7 @@ struct PlusSheet: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
                 .frame(width: 18).padding(.top, 2)
-            Text(text).font(.system(size: 14)).foregroundStyle(Theme.text)
+            Text(L(text)).font(.system(size: 14)).foregroundStyle(Theme.text)
             Spacer(minLength: 0)
         }
     }

@@ -101,7 +101,7 @@ struct StoryPager: View {
                                   systemImage: store.isSaved(story.id) ? "bookmark.slash" : "bookmark")
                         }
                         if let url = story.lead?.url {
-                            ShareLink(item: url, subject: Text(story.title)) { Label("Share", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: url, subject: Text(L(story.title))) { Label("Share", systemImage: "square.and.arrow.up") }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -297,7 +297,7 @@ struct StoryDetailView: View {
                     SourceLine(story: s)
                     Text("· \(Format.ago(s.published))").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
                 }
-                Text(s.title)
+                Text(L(s.title))
                     .font(Theme.headline(26, weight: .bold))
                     .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
@@ -305,7 +305,7 @@ struct StoryDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach((s.isDesign ? [] : [s.newsSection.title]) + (s.topics ?? []).filter { $0 != "Other" }, id: \.self) { t in
-                        Text(t)
+                        Text(L(t))
                             .font(.system(size: 11, weight: .semibold))
                             .padding(.horizontal, 8)
                             .frame(height: 20)
@@ -334,7 +334,7 @@ struct StoryDetailView: View {
                     ForEach(points, id: \.self) { p in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Circle().fill(Theme.ink.opacity(0.4)).frame(width: 5, height: 5).offset(y: -2)
-                            Text(p).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85))
+                            Text(L(p)).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -358,11 +358,11 @@ struct StoryDetailView: View {
                             Favicon(host: src.host, size: 18).padding(.top, 1)
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 4) {
-                                    Text(src.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                                    Text(L(src.name)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                                     Text("· \(Format.ago(src.published))").font(.system(size: 12)).foregroundStyle(Theme.tertiary)
                                 }
                                 if let t = src.title {
-                                    Text(t).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(3)
+                                    Text(L(t)).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(3)
                                         .multilineTextAlignment(.leading)
                                 }
                             }
@@ -399,7 +399,7 @@ struct StoryDetailView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 130)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            Text(n.title)
+                            Text(L(n.title))
                                 .font(Theme.headline(16))
                                 .foregroundStyle(Theme.text)
                                 .lineLimit(3)
@@ -422,7 +422,7 @@ struct StoryDetailView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Up next").scoutLabel()
-                    Text(n.title).font(Theme.headline(16)).foregroundStyle(Theme.text).lineLimit(3)
+                    Text(L(n.title)).font(Theme.headline(16)).foregroundStyle(Theme.text).lineLimit(3)
                         .multilineTextAlignment(.leading)
                     Text("\(n.outletName) · \(Format.ago(n.published))").font(.system(size: 12)).foregroundStyle(Theme.tertiary)
                 }
@@ -463,7 +463,7 @@ struct MarketImpactCard: View {
                 }
             }
             if let take = story.marketTake, !take.isEmpty {
-                Text(take).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(L(take)).font(.system(size: 15)).foregroundStyle(Theme.text.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(story.stocks ?? [], id: \.ticker) { k in
                 NavigationLink(value: TickerRoute(ticker: k.ticker, name: k.name)) {
@@ -472,17 +472,17 @@ struct MarketImpactCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(k.name ?? k.ticker).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
-                                Text(k.ticker).font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.tertiary)
+                                Text(L(k.ticker)).font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.tertiary)
                             }
                             if let r = k.reason {
-                                Text(r).font(.system(size: 13)).foregroundStyle(Theme.secondary).multilineTextAlignment(.leading)
+                                Text(L(r)).font(.system(size: 13)).foregroundStyle(Theme.secondary).multilineTextAlignment(.leading)
                             }
                         }
                         Spacer(minLength: 0)
                         VStack(alignment: .trailing, spacing: 5) {
                             HStack(spacing: 3) {
                                 Image(systemName: Direction.arrow(k.direction)).font(.system(size: 10, weight: .bold))
-                                Text(Direction.word(k.direction)).font(.system(size: 12, weight: .semibold))
+                                Text(L(Direction.word(k.direction))).font(.system(size: 12, weight: .semibold))
                             }
                             .foregroundStyle(k.direction == "down" ? Theme.accent : Theme.ink)
                             ImpactDots(level: Impact.level(k.impact))
@@ -517,7 +517,7 @@ struct Monogram: View {
     let ticker: String
 
     var body: some View {
-        Text(initials)
+        Text(L(initials))
             .font(.system(size: initials.count > 3 ? 10 : 12, weight: .bold, design: .rounded))
             .foregroundStyle(Theme.text)
             .frame(width: 36, height: 36)

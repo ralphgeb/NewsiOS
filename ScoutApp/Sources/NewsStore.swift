@@ -127,6 +127,15 @@ final class NewsStore: ObservableObject {
 
     // MARK: Loading
 
+    /// After switching between English and Arabic: everything decoded again from the files already on
+    /// the phone (each holds both languages), then a fresh download.
+    func languageChanged() {
+        saved = Self.loadSaved()
+        history = Self.loadHistory()
+        loadCache()
+        Task { await refresh() }
+    }
+
     private func loadCache() {
         if let data = Feed.cached(Feed.news), let file = try? Feed.decoder.decode(NewsFile.self, from: data) {
             apply(file)
@@ -532,7 +541,40 @@ final class NewsStore: ObservableObject {
 
     func clearHistory() {
         history = []
+        CloudSync.historyClearedAt = .now
         persistHistory()
+    }
+
+    /// What iCloud has from your other phones: History and Saved merged story by story (the latest
+    /// opening of each), leaving out what was taken out of Saved, or cleared from History, elsewhere.
+    func mergeFromCloud(history remote: [HistoryEntry], saved remoteSaved: [Story], unsaved: [String: Date], historyClearedAt: Date?) {
+        var byId: [String: HistoryEntry] = [:]
+        for e in history + remote {
+            if let cleared = historyClearedAt, e.opened <= cleared { continue }
+            if let have = byId[e.id], have.opened >= e.opened { continue }
+            // keep this phone's copy of the story (it has the Arabic and every source)
+            let local = history.first { $0.id == e.id }?.story
+            byId[e.id] = HistoryEntry(story: local ?? e.story, opened: e.opened)
+        }
+        let mergedHistory = Array(byId.values.sorted { $0.opened > $1.opened }.prefix(300))
+        if mergedHistory.map(\.id) != history.map(\.id) || mergedHistory.map(\.opened) != history.map(\.opened) {
+            history = mergedHistory
+            persistHistory(sync: false)
+        }
+        var mergedSaved = saved.filter { s in !(unsaved[s.id].map { $0 > (savedAt[s.id] ?? .distantPast) } ?? false) }
+        for s in remoteSaved where !mergedSaved.contains(where: { $0.id == s.id }) && unsaved[s.id] == nil {
+            mergedSaved.append(s)
+        }
+        if mergedSaved.map(\.id) != saved.map(\.id) {
+            saved = mergedSaved
+            persistSaved(sync: false)
+        }
+    }
+
+    /// When each story went into Saved on this phone (a later re-save beats an older removal elsewhere).
+    private var savedAt: [String: Date] {
+        get { (UserDefaults.standard.dictionary(forKey: "saved.at") ?? [:]).compactMapValues { ($0 as? Double).map(Date.init(timeIntervalSince1970:)) } }
+        set { UserDefaults.standard.set(newValue.mapValues(\.timeIntervalSince1970), forKey: "saved.at") }
     }
 
     private static var historyURL: URL {
@@ -547,7 +589,8 @@ final class NewsStore: ObservableObject {
     private static let saveQueue = DispatchQueue(label: "scout.history", qos: .utility)
 
     /// Written in the background, so opening a story never waits for the disk.
-    private func persistHistory() {
+    private func persistHistory(sync: Bool = true) {
+        if sync { CloudSync.shared.changed() }
         let snapshot = history, url = Self.historyURL
         Self.saveQueue.async {
             let e = JSONEncoder()
@@ -564,8 +607,11 @@ final class NewsStore: ObservableObject {
     func toggleSaved(_ story: Story) {
         if let i = saved.firstIndex(where: { $0.id == story.id }) {
             saved.remove(at: i)
+            CloudSync.unsaved[story.id] = .now
         } else {
             saved.insert(story, at: 0)
+            savedAt[story.id] = .now
+            CloudSync.unsaved[story.id] = nil
             Usage.count("save")
         }
         persistSaved()
@@ -573,6 +619,7 @@ final class NewsStore: ObservableObject {
 
     func unsave(_ id: String) {
         saved.removeAll { $0.id == id }
+        CloudSync.unsaved[id] = .now
         persistSaved()
     }
 
@@ -585,7 +632,8 @@ final class NewsStore: ObservableObject {
         return (try? Feed.decoder.decode([Story].self, from: data)) ?? []
     }
 
-    private func persistSaved() {
+    private func persistSaved(sync: Bool = true) {
+        if sync { CloudSync.shared.changed() }
         if let data = try? Feed.encoder.encode(saved) { try? data.write(to: Self.savedURL, options: .atomic) }
     }
 }

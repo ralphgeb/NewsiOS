@@ -28,11 +28,16 @@ struct Story: Codable, Identifiable, Hashable {
     var firstSeen: Date?
     var firstPublished: Date?
     var lastUpdated: Date?
+    /// The Arabic copy from the updater (field path -> Arabic). Shown instead of the English when the app is in Arabic.
+    var ar: ArabicText?
+    /// The English the Arabic replaced, so a story saved to History or Saved keeps both languages.
+    private var english: [String: String]?
+    private var englishPoints: [String]?
 
     enum CodingKeys: String, CodingKey {
         case id, headline, section, image, imageCredit, status, claim, summary, keyPoints, likelihood,
              likelihoodReason, signals, topics, region, overallImpact, importance, marketTake, stocks, sources,
-             firstSeen, firstPublished, lastUpdated
+             firstSeen, firstPublished, lastUpdated, ar
     }
 
     init(from decoder: Decoder) throws {
@@ -59,6 +64,45 @@ struct Story: Codable, Identifiable, Hashable {
         firstSeen = c.date(.firstSeen)
         firstPublished = c.date(.firstPublished)
         lastUpdated = c.date(.lastUpdated)
+        ar = c.lenient(.ar)
+        if AppLanguage.current.isArabic, let ar { useArabic(ar) }
+    }
+
+    private mutating func useArabic(_ ar: ArabicText) {
+        english = ["headline": headline, "claim": claim, "summary": summary, "marketTake": marketTake].compactMapValues { $0 }
+        englishPoints = keyPoints
+        headline = ar("headline") ?? headline
+        claim = ar("claim") ?? claim
+        summary = ar("summary") ?? summary
+        marketTake = ar("market_take") ?? marketTake
+        keyPoints = keyPoints.map { pts in pts.indices.map { ar("key_points.\($0)") ?? pts[$0] } }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encodeIfPresent(english?["headline"] ?? headline, forKey: .headline)
+        try c.encodeIfPresent(section, forKey: .section)
+        try c.encodeIfPresent(image, forKey: .image)
+        try c.encodeIfPresent(imageCredit, forKey: .imageCredit)
+        try c.encodeIfPresent(status, forKey: .status)
+        try c.encodeIfPresent(english?["claim"] ?? claim, forKey: .claim)
+        try c.encodeIfPresent(english?["summary"] ?? summary, forKey: .summary)
+        try c.encodeIfPresent(englishPoints ?? keyPoints, forKey: .keyPoints)
+        try c.encodeIfPresent(likelihood, forKey: .likelihood)
+        try c.encodeIfPresent(likelihoodReason, forKey: .likelihoodReason)
+        try c.encodeIfPresent(signals, forKey: .signals)
+        try c.encodeIfPresent(topics, forKey: .topics)
+        try c.encodeIfPresent(region, forKey: .region)
+        try c.encodeIfPresent(overallImpact, forKey: .overallImpact)
+        try c.encodeIfPresent(importance, forKey: .importance)
+        try c.encodeIfPresent(english?["marketTake"] ?? marketTake, forKey: .marketTake)
+        try c.encodeIfPresent(stocks, forKey: .stocks)
+        try c.encodeIfPresent(sources, forKey: .sources)
+        try c.encodeIfPresent(firstSeen, forKey: .firstSeen)
+        try c.encodeIfPresent(firstPublished, forKey: .firstPublished)
+        try c.encodeIfPresent(lastUpdated, forKey: .lastUpdated)
+        try c.encodeIfPresent(ar, forKey: .ar)
     }
 
     static func == (a: Story, b: Story) -> Bool { a.id == b.id && a.lastUpdated == b.lastUpdated }
@@ -286,7 +330,7 @@ struct Edition: Decodable, Identifiable, Hashable {
     var imageURL: URL? { image.flatMap { $0.hasPrefix("http") ? URL(string: $0) : nil } }
 
     enum CodingKeys: String, CodingKey {
-        case id, edition, generated, storyCount, title, notification, intro, topStories, rumourWatch, stocksToWatch, inBrief, image
+        case id, edition, generated, storyCount, title, notification, intro, topStories, rumourWatch, stocksToWatch, inBrief, image, ar
     }
 
     init(from decoder: Decoder) throws {
@@ -306,6 +350,18 @@ struct Edition: Decodable, Identifiable, Hashable {
         stocksToWatch = c.lenientArray(.stocksToWatch) ?? []
         inBrief = c.lenientArray(.inBrief) ?? []
         image = c.lenient(.image)
+        if AppLanguage.current.isArabic, let ar: ArabicText = c.lenient(.ar) {
+            title = ar("title") ?? title
+            notification = ar("notification") ?? notification
+            intro = ar("intro") ?? intro
+            for i in topStories.indices {
+                topStories[i].title = ar("top_stories.\(i).title") ?? topStories[i].title
+                topStories[i].summary = ar("top_stories.\(i).summary") ?? topStories[i].summary
+            }
+            for i in rumourWatch.indices { rumourWatch[i].note = ar("rumour_watch.\(i).note") ?? rumourWatch[i].note }
+            for i in inBrief.indices { inBrief[i].line = ar("in_brief.\(i).line") ?? inBrief[i].line }
+            for i in stocksToWatch.indices { stocksToWatch[i].note = ar("stocks_to_watch.\(i).note") ?? stocksToWatch[i].note }
+        }
     }
 
     static func == (a: Edition, b: Edition) -> Bool { a.id == b.id }
@@ -376,7 +432,7 @@ struct SectionBrief: Decodable, Hashable {
         var storyId: String?
     }
 
-    enum CodingKeys: String, CodingKey { case generated, leadStoryId, title, notification, summary, points, movers, highlights, image }
+    enum CodingKeys: String, CodingKey { case generated, leadStoryId, title, notification, summary, points, movers, highlights, image, ar }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -389,6 +445,17 @@ struct SectionBrief: Decodable, Hashable {
         movers = c.lenientArray(.movers) ?? []
         highlights = c.lenientArray(.highlights) ?? []
         image = c.lenient(.image)
+        if AppLanguage.current.isArabic, let ar: ArabicText = c.lenient(.ar) {
+            title = ar("title") ?? title
+            notification = ar("notification") ?? notification
+            summary = ar("summary") ?? summary
+            for i in highlights.indices {
+                highlights[i].label = ar("highlights.\(i).label") ?? highlights[i].label
+                highlights[i].text = ar("highlights.\(i).text") ?? highlights[i].text
+            }
+            for i in points.indices { points[i].line = ar("points.\(i).text") ?? points[i].line }
+            for i in movers.indices { movers[i].note = ar("movers.\(i).note") ?? movers[i].note }
+        }
     }
 }
 
@@ -399,9 +466,11 @@ enum Topic: String, CaseIterable, Identifiable, Codable {
     case tech = "Tech", finance = "Finance", world = "World", fashion = "Fashion"
 
     var id: String { rawValue }
-    var title: String { rawValue }
+    /// The section's name in the app's language (rawValue stays the English id).
+    var title: String { L(rawValue) }
 
-    var detail: String {
+    var detail: String { L(englishDetail) }
+    private var englishDetail: String {
         switch self {
         case .tech: return "Gadgets, AI, big tech and startups"
         case .finance: return "Markets, companies and the economy"
@@ -420,7 +489,8 @@ enum Topic: String, CaseIterable, Identifiable, Codable {
     }
 
     /// The heading over a section's companies in its briefing.
-    var moversTitle: String {
+    var moversTitle: String { L(englishMoversTitle) }
+    private var englishMoversTitle: String {
         switch self {
         case .tech: return "Companies to watch"
         case .finance: return "Movers to watch"
@@ -431,8 +501,8 @@ enum Topic: String, CaseIterable, Identifiable, Codable {
 
     var coverLabel: String {
         switch self {
-        case .finance: return "Markets today"
-        default: return "\(rawValue) today"
+        case .finance: return L("Markets today")
+        default: return L("\(rawValue) today")
         }
     }
 
@@ -459,6 +529,29 @@ enum Topic: String, CaseIterable, Identifiable, Codable {
 private struct Lossy<T: Decodable>: Decodable {
     let value: T?
     init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+}
+
+/// The Arabic copy of a story or briefing: English field path ("key_points.2") -> Arabic. The feed's
+/// snake_case decoding also rewrites these keys ("keyPoints.2"), so they're matched without underscores or case.
+struct ArabicText: Codable, Hashable {
+    private var map: [String: String]
+
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode([String: String].self)
+        map = Dictionary(raw.map { (Self.norm($0.key), $0.value) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(map)
+    }
+
+    func callAsFunction(_ path: String) -> String? {
+        guard let t = map[Self.norm(path)], !t.isEmpty else { return nil }
+        return t
+    }
+
+    private static func norm(_ k: String) -> String { k.replacingOccurrences(of: "_", with: "").lowercased() }
 }
 
 extension KeyedDecodingContainer {

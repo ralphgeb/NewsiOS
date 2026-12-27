@@ -3,6 +3,9 @@ import WidgetKit
 
 @main
 struct ScoutWidgets: WidgetBundle {
+    // the widgets speak the app's language (Settings › Language)
+    init() { LanguageBundle.apply(AppLanguage.current) }
+
     var body: some Widget {
         ListenWidget()
         BriefingWidget()
@@ -83,7 +86,7 @@ struct BriefingWidgetView: View {
         case .systemMedium: medium
         case .systemLarge: large
         case .accessoryRectangular: rectangular
-        case .accessoryInline: Text(d.title)
+        case .accessoryInline: Text(L(d.title))
         default: small
         }
     }
@@ -103,7 +106,7 @@ struct BriefingWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
             label
-            Text(d.title)
+            Text(L(d.title))
                 .font(Theme.headline(16, weight: .bold))
                 .foregroundStyle(text)
                 .lineLimit(5)
@@ -116,7 +119,7 @@ struct BriefingWidgetView: View {
     private var medium: some View {
         VStack(alignment: .leading, spacing: 7) {
             label
-            Text(d.title)
+            Text(L(d.title))
                 .font(Theme.headline(17, weight: .bold))
                 .foregroundStyle(text)
                 .lineLimit(2)
@@ -129,12 +132,12 @@ struct BriefingWidgetView: View {
     private var large: some View {
         VStack(alignment: .leading, spacing: 10) {
             label
-            Text(d.title)
+            Text(L(d.title))
                 .font(Theme.headline(21, weight: .bold))
                 .foregroundStyle(text)
                 .lineLimit(3)
             if let s = d.summary {
-                Text(s).font(.system(size: 13)).foregroundStyle(text.opacity(0.75)).lineLimit(4)
+                Text(L(s)).font(.system(size: 13)).foregroundStyle(text.opacity(0.75)).lineLimit(4)
             }
             Rectangle().fill(ink.opacity(0.08)).frame(height: 0.5)
             lines(5)
@@ -148,7 +151,7 @@ struct BriefingWidgetView: View {
             ForEach(Array(d.lines.prefix(n).enumerated()), id: \.offset) { i, line in
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Text("\(i + 1)").font(Theme.number(12, weight: .bold)).foregroundStyle(text.opacity(0.28))
-                    Text(line).font(.system(size: 13, weight: .medium)).foregroundStyle(text).lineLimit(2)
+                    Text(L(line)).font(.system(size: 13, weight: .medium)).foregroundStyle(text).lineLimit(2)
                 }
             }
         }
@@ -156,8 +159,8 @@ struct BriefingWidgetView: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(d.label).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).widgetAccentable()
-            Text(d.title).font(.system(size: 14, weight: .semibold)).lineLimit(2)
+            Text(L(d.label)).font(.system(size: 11, weight: .semibold)).textCase(.uppercase).widgetAccentable()
+            Text(L(d.title)).font(.system(size: 14, weight: .semibold)).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

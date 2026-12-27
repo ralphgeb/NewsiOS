@@ -45,10 +45,10 @@ struct GlanceCard: View {
                         Rectangle().fill(Theme.hairline).frame(height: 0.5)
                         HStack(spacing: 7) {
                             Image(systemName: "tram.fill").font(.system(size: 12, weight: .semibold))
-                            Text(tube.city.network).font(.system(size: 14, weight: .heavy))
+                            Text(L(tube.city.network)).font(.system(size: 14, weight: .heavy))
                             Spacer()
                             if let f = tube.fetched {
-                                Text(Format.time(f)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                                Text(L(Format.time(f))).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
                             }
                         }
                         .foregroundStyle(Theme.text)
@@ -97,7 +97,7 @@ struct GlanceCard: View {
                                 .font(Theme.number(12, weight: .semibold)).foregroundStyle(Theme.secondary)
                         }
                     }
-                    Text(weatherLine(r))
+                    Text(L(weatherLine(r)))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle((r.rainChance ?? 0) >= 40 ? Theme.accent : Theme.secondary)
                         .lineLimit(1)
@@ -114,7 +114,7 @@ struct GlanceCard: View {
 
     /// "Cloudy · London", or the rain when it's likely.
     private func weatherLine(_ r: WeatherModel.Report) -> String {
-        if let rain = r.rainChance, rain >= 40 { return "\(rain)% chance of rain" }
+        if let rain = r.rainChance, rain >= 40 { return F("%d%% chance of rain", rain) }
         return "\(WeatherCode.label(r.code, day: r.isDay)) · \(r.place)"
     }
 
@@ -124,7 +124,7 @@ struct GlanceCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
                 Image(systemName: "tram.fill").font(.system(size: 10, weight: .bold))
-                Text(tube.city.network.uppercased()).font(.system(size: 10, weight: .heavy)).tracking(0.8)
+                Text(L(tube.city.network.uppercased())).font(.system(size: 10, weight: .heavy)).tracking(0.8)
             }
             .foregroundStyle(Theme.secondary)
             if tube.lines.isEmpty {
@@ -143,7 +143,7 @@ struct GlanceCard: View {
                                 .overlay(Circle().stroke(Theme.card, lineWidth: 1.5))
                         }
                     }
-                    Text(tubeLine(bad))
+                    Text(L(tubeLine(bad)))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(bad.contains { $0.level == 2 } ? Theme.accent : Theme.text)
                         .lineLimit(1)
@@ -213,13 +213,13 @@ struct GlanceCard: View {
         guard let hi = hours.max(by: { $0.temperature < $1.temperature }),
               let lo = hours.min(by: { $0.temperature < $1.temperature }) else { return "Next 24 hours" }
         let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))) }
-        return "Warmest \(Int(hi.temperature.rounded()))° at \(t(hi)) · coolest \(Int(lo.temperature.rounded()))° at \(t(lo))"
+        return F("Warmest %d° at %@ · coolest %d° at %@", Int(hi.temperature.rounded()), t(hi), Int(lo.temperature.rounded()), t(lo))
     }
 
     private func rainSummary(_ hours: [WeatherModel.Hour]) -> String {
         guard let top = hours.max(by: { $0.rainChance < $1.rainChance }), top.rainChance >= 15 else {
             return "No rain expected in the next 24 hours"
         }
-        return "Rain most likely at \(top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)))) (\(top.rainChance)%)"
+        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))), top.rainChance)
     }
 }

@@ -92,7 +92,7 @@ struct OnboardingView: View {
                         .foregroundStyle(Theme.text)
                     Text(store.interests.count < 3
                          ? "Pick three or more topics. For you follows them, with the day's biggest stories mixed in."
-                         : "\(store.interests.count) picked. You can change these any time in Settings.")
+                         : LocalizedStringKey("\(store.interests.count) picked. You can change these any time in Settings."))
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.text.opacity(0.65))
                         .contentTransition(.opacity)
@@ -153,8 +153,8 @@ struct OnboardingView: View {
                 .tracking(-0.3)
                 .foregroundStyle(Theme.text)
                 .padding(.bottom, 4)
-            point("sun.horizon", "Two briefings a day",
-                  "One with your morning coffee, one to catch up on the way home. Scout reads about 150 news sites from the UK, the US, Europe and Asia and tells you what happened, why it matters and what to watch.")
+            point("sun.horizon", "A briefing every morning",
+                  F("Ready by %@ with your morning coffee. Scout reads about 180 news sites from the US, the UK, Europe and Asia and tells you what happened, why it matters and what to watch.", BriefingTime.local))
             point("headphones", "Read it or hear it",
                   "With Scout Plus, every briefing and story is read aloud in a natural voice, a couple of minutes each, so you can listen on the go.")
             point("chart.line.uptrend.xyaxis", "The rest of your morning",
@@ -213,7 +213,7 @@ struct OnboardingView: View {
                             }
                             .frame(width: 52, height: 52)
                             .overlay(Circle().stroke(on ? Theme.accent : Theme.hairline, lineWidth: on ? 2.5 : 1).padding(-3))
-                            Text(p.name).font(.system(size: 12, weight: on ? .semibold : .medium))
+                            Text(L(p.name)).font(.system(size: 12, weight: on ? .semibold : .medium))
                                 .foregroundStyle(on ? Theme.text : Theme.secondary)
                         }
                     }
@@ -294,8 +294,8 @@ struct OnboardingView: View {
                 .foregroundStyle(Theme.accent)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
-                Text(text).font(.system(size: 14)).lineSpacing(1.5).foregroundStyle(Theme.text.opacity(0.65))
+                Text(L(title)).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(L(text)).font(.system(size: 14)).lineSpacing(1.5).foregroundStyle(Theme.text.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

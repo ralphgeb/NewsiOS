@@ -313,7 +313,7 @@ struct TodayView: View {
             } else {
                 EmptyCard(symbol: "sun.horizon",
                           title: "Your briefing is on its way",
-                          text: "Briefings arrive by 6:00 each morning. Pull down to check for the latest stories.")
+                          text: F("Briefings arrive by %@ each morning. Pull down to check for the latest stories.", BriefingTime.local))
             }
         }
     }
@@ -341,7 +341,7 @@ struct TodayView: View {
     static var nextUpdate: String {
         var london = Calendar(identifier: .gregorian)
         london.timeZone = TimeZone(identifier: "Europe/London") ?? .current
-        return london.component(.hour, from: .now) < 6 ? "by 6:00 London time" : "tomorrow by 6:00 London time"
+        return london.component(.hour, from: .now) < 4 ? F("by %@", BriefingTime.local) : F("tomorrow by %@", BriefingTime.local)
     }
 }
 
@@ -403,7 +403,7 @@ struct CoverCard: View {
                     }
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(page.title)
+                            Text(L(page.title))
                                 .font(Theme.headline(28, weight: .heavy))
                                 .tracking(-0.4)
                                 .foregroundStyle(.white)
@@ -412,7 +412,7 @@ struct CoverCard: View {
                                 .minimumScaleFactor(0.8)
                                 .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
                             HStack(spacing: 4) {
-                                if let cover = page.cover { Text(cover.outletName) }
+                                if let cover = page.cover { Text(L(cover.outletName)) }
                                 Text("· \(page.reviewed) stories reviewed")
                                 if let g = page.generated { Text("· \(Format.time(g))") }
                             }
@@ -423,7 +423,7 @@ struct CoverCard: View {
                         .padding(18)
                     }
                     .overlay(alignment: .topLeading) {
-                        Text(page.label)
+                        Text(L(page.label))
                             .font(.system(size: 11, weight: .heavy))
                             .tracking(1)
                             .textCase(.uppercase)
@@ -471,7 +471,7 @@ struct TodayLead: View {
     }
 
     private func leadLine(_ s: Story) -> String {
-        "Top story · \(s.outletName)" + (s.outletCount > 1 ? " +\(s.outletCount - 1)" : "") + " · \(Format.ago(s.published))"
+        L("Top story") + " · \(s.outletName)" + (s.outletCount > 1 ? " +\(s.outletCount - 1)" : "") + " · \(Format.ago(s.published))"
     }
 }
 
@@ -528,8 +528,8 @@ struct TopStoriesCard: View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(number)").font(Theme.number(20, weight: .bold)).foregroundStyle(Theme.tertiary).frame(width: 22, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).font(Theme.headline(16)).foregroundStyle(Theme.text)
-                if let t = item.text { Text(t).font(.system(size: 13)).foregroundStyle(Theme.secondary) }
+                Text(L(item.title)).font(Theme.headline(16)).foregroundStyle(Theme.text)
+                if let t = item.text { Text(L(t)).font(.system(size: 13)).foregroundStyle(Theme.secondary) }
             }
             Spacer(minLength: 0)
         }
@@ -571,11 +571,11 @@ struct MoversCard: View {
                                     .foregroundStyle(m.direction == "down" ? Theme.accent : Theme.ink)
                             }
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(m.ticker).font(.system(size: 14, weight: .bold, design: .monospaced)).foregroundStyle(Theme.text)
+                                Text(L(m.ticker)).font(.system(size: 14, weight: .bold, design: .monospaced)).foregroundStyle(Theme.text)
                                 Text(m.name ?? "").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
                             }
                             if let note = m.note {
-                                Text(note).font(.system(size: 12)).foregroundStyle(Theme.text.opacity(0.75)).lineLimit(4)
+                                Text(L(note)).font(.system(size: 12)).foregroundStyle(Theme.text.opacity(0.75)).lineLimit(4)
                                     .multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
@@ -606,7 +606,7 @@ struct InBriefCard: View {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Circle().fill(Theme.accent).frame(width: 6, height: 6).offset(y: -2)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(item.title).font(.system(size: 15)).foregroundStyle(Theme.text)
+                                Text(L(item.title)).font(.system(size: 15)).foregroundStyle(Theme.text)
                                     .multilineTextAlignment(.leading)
                                 if let s = item.story {
                                     Text("\(s.outletName) · \(Format.ago(s.published))").font(.system(size: 12)).foregroundStyle(Theme.tertiary)
@@ -614,7 +614,7 @@ struct InBriefCard: View {
                             }
                             Spacer(minLength: 0)
                             if item.story != nil {
-                                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.tertiary)
+                                Image(systemName: "chevron.forward").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.tertiary)
                             }
                         }
                         .padding(.horizontal, 16)

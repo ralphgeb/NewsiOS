@@ -129,13 +129,13 @@ struct HeadlinesView: View {
         VStack(alignment: .leading, spacing: 6) {
             label
             if let s = entry.stories.first {
-                Text(s.title)
+                Text(L(s.title))
                     .font(Theme.headline(15, weight: .bold))
                     .foregroundStyle(text)
                     .lineLimit(4)
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
-                Text(s.outlet).font(.system(size: 10.5, weight: .medium)).foregroundStyle(text.opacity(0.45)).lineLimit(1)
+                Text(L(s.outlet)).font(.system(size: 10.5, weight: .medium)).foregroundStyle(text.opacity(0.45)).lineLimit(1)
             }
         }
         .widgetURL(entry.stories.first.map { Self.storyURL($0.id) } ?? entry.section.url)
@@ -152,12 +152,12 @@ struct HeadlinesView: View {
                 // each story opens itself
                 Link(destination: Self.storyURL(s.id)) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(s.title)
+                        Text(L(s.title))
                             .font(Theme.headline(large ? 15 : 13.5, weight: .bold))
                             .foregroundStyle(text)
                             .lineLimit(large ? 2 : 1)
                         if !s.lead.isEmpty {
-                            Text(s.lead)
+                            Text(L(s.lead))
                                 .font(.system(size: large ? 12.5 : 11.5))
                                 .foregroundStyle(text.opacity(0.62))
                                 .lineLimit(2)

@@ -138,7 +138,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                profileSection
                 plusSection
+                languageSection
                 newsSection
                 notificationsSection
                 appearanceSection
@@ -153,7 +155,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Theme.card)
                 Section("How Scout works") {
-                    explainer("Briefings", "Twice a day, by 6:00 and by 16:30 UK time, Scout reads about 180 news sites from the US, the UK, Europe and Asia, and AI writes a briefing for Tech, Finance, World and Fashion: what happened, why it matters and what to watch. Pull any page down to refresh.")
+                    explainer("Briefings", F("Every morning, by %@ your time, Scout reads about 180 news sites from the US, the UK, Europe and Asia, and AI writes a briefing for Tech, Finance, World and Fashion: what happened, why it matters and what to watch. Pull any page down to refresh.", BriefingTime.local))
                     explainer("For you", "Today's front page: stories on your topics, ranked by how big they are (an AI score and market impact), how many outlets cover them and how recent they are, with the day's biggest stories mixed in and no more than three in a row on one topic.")
                     explainer("Sections", "Tech, Finance, World and Fashion run newest first, with the stories on your topics and from the places you follow moved up, a mix of outlets and regions at the top, and nothing hidden.")
                     explainer("Listening", "With Scout Plus every briefing is read aloud, and Play my briefings on Today plays them one after another. Any story can be played too: the first time anyone plays it, it's recorded in a few seconds and kept for everyone.")
@@ -198,6 +200,46 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Profile and iCloud
+
+    @ObservedObject private var profile = Profile.shared
+    @ObservedObject private var cloud = CloudSync.shared
+    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
+
+    private var profileSection: some View {
+        Section {
+            NavigationLink {
+                ProfileView()
+            } label: {
+                HStack(spacing: 14) {
+                    ProfileAvatar(size: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(profile.name.isEmpty ? L("Your profile") : profile.name)
+                            .font(.system(size: 17, weight: .semibold))
+                        Text(cloud.enabled && cloud.available ? L("Synced with iCloud") : L("Name, picture and iCloud sync"))
+                            .font(.system(size: 13)).foregroundStyle(Theme.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    private var languageSection: some View {
+        Section {
+            Picker(selection: $language) {
+                ForEach(AppLanguage.allCases) { l in Text(verbatim: l.nativeName).tag(l.rawValue) }
+            } label: {
+                Label { Text("Language") } icon: { Image(systemName: "globe") }
+            }
+            .onChange(of: language) { _, new in AppLanguage.set(AppLanguage(rawValue: new) ?? .english) }
+        } footer: {
+            Text("The whole app, the briefings and every story, in English or Arabic.")
+        }
+        .listRowBackground(Theme.card)
+    }
+
     // MARK: Scout Plus
 
     private var plusSection: some View {
@@ -207,7 +249,7 @@ struct SettingsView: View {
                     Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.accent)
                     Text("Scout Plus")
                     Spacer()
-                    Text(sinceText).foregroundStyle(Theme.secondary)
+                    Text(L(sinceText)).foregroundStyle(Theme.secondary)
                 }
                 if plusSource == "store" {
                     Button("Manage subscription") {
@@ -228,7 +270,7 @@ struct SettingsView: View {
                                 .font(.system(size: 13)).foregroundStyle(Theme.secondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
+                        Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
                     }
                     .padding(.vertical, 4)
                 }
@@ -254,12 +296,12 @@ struct SettingsView: View {
             NavigationLink {
                 TopicsPage()
             } label: {
-                row("Your topics", store.interests.isEmpty ? "None yet" : "\(store.interests.count)")
+                row("Your topics", store.interests.isEmpty ? L("None yet") : "\(store.interests.count)")
             }
             NavigationLink {
                 subpage("What to play") { playAllSection }
             } label: {
-                row("What to play in your briefings", "\(PlayAll.sections(playAll).count) of 4")
+                row("What to play in your briefings", F("%d of 4", PlayAll.sections(playAll).count))
             }
             NavigationLink {
                 subpage("Today") { todaySection }
@@ -314,7 +356,7 @@ struct SettingsView: View {
                 }
             }
             if let message = store.lastError {
-                Text(message).font(.footnote).foregroundStyle(Theme.accent)
+                Text(L(message)).font(.footnote).foregroundStyle(Theme.accent)
             }
             row("Last update", store.updated.map { $0.formatted(.dateTime.weekday(.abbreviated).hour().minute()) } ?? "–")
             row("Stories", store.stories.count.formatted())
@@ -348,7 +390,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background.ignoresSafeArea())
             .foregroundStyle(Theme.text)
-            .navigationTitle(title)
+            .navigationTitle(L(title))
             .navigationBarTitleDisplayMode(.inline)
             .toggleStyle(SwitchToggleStyle(tint: Theme.accent))
     }
@@ -389,7 +431,7 @@ struct SettingsView: View {
                                             .background(.black.opacity(0.45), in: Circle())
                                     }
                                 }
-                                Text(p.name).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary)
+                                Text(L(p.name)).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary)
                             }
                         }
                         .buttonStyle(.plain)
@@ -400,7 +442,7 @@ struct SettingsView: View {
 
             Picker("Typeface", selection: $look.appearance.numberStyle) {
                 ForEach(NumberStyle.allCases) { s in
-                    Text(s.title).tag(s)
+                    Text(L(s.title)).tag(s)
                 }
             }
 
@@ -493,7 +535,7 @@ struct SettingsView: View {
                                                 .offset(x: 4, y: 4)
                                         }
                                     }
-                                Text(icon.name).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary)
+                                Text(L(icon.name)).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary)
                             }
                         }
                         .buttonStyle(PressStyle())
@@ -576,7 +618,7 @@ struct SettingsView: View {
                 }
             }))
             if let notifyNote {
-                Text(notifyNote).font(.footnote).foregroundStyle(Theme.accent)
+                Text(L(notifyNote)).font(.footnote).foregroundStyle(Theme.accent)
             }
         } header: {
             Text("Notifications")
@@ -586,16 +628,16 @@ struct SettingsView: View {
 
     private func row(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title)
+            Text(L(title))
             Spacer()
-            Text(value).font(Theme.number(16, weight: .medium)).foregroundStyle(Theme.secondary)
+            Text(L(value)).font(Theme.number(16, weight: .medium)).foregroundStyle(Theme.secondary)
         }
     }
 
     private func explainer(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 15, weight: .semibold))
-            Text(text).font(.system(size: 13)).foregroundStyle(Theme.secondary)
+            Text(L(title)).font(.system(size: 15, weight: .semibold))
+            Text(L(text)).font(.system(size: 13)).foregroundStyle(Theme.secondary)
         }
         .padding(.vertical, 2)
         .listRowBackground(Theme.card)

@@ -402,7 +402,7 @@ struct WeatherCard: View {
                         .tracking(-1)
                         .foregroundStyle(Theme.text)
                         .contentTransition(.numericText())
-                    Text(WeatherCode.label(r.code, day: r.isDay))
+                    Text(L(WeatherCode.label(r.code, day: r.isDay)))
                         .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text.opacity(0.75))
                 }
                 Spacer()
@@ -411,7 +411,7 @@ struct WeatherCard: View {
                         if weather.mode == .location, r.place != "London" {
                             Image(systemName: "location.fill").font(.system(size: 9))
                         }
-                        Text(r.place).lineLimit(1)
+                        Text(L(r.place)).lineLimit(1)
                         Image(systemName: "chevron.down")
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Theme.tertiary)
@@ -509,7 +509,7 @@ extension WeatherCard {
         guard let hi = hours.max(by: { $0.temperature < $1.temperature }),
               let lo = hours.min(by: { $0.temperature < $1.temperature }) else { return "Next 24 hours" }
         let t = { (h: WeatherModel.Hour) in h.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))) }
-        return "Warmest \(Int(hi.temperature.rounded()))° at \(t(hi)) · coolest \(Int(lo.temperature.rounded()))° at \(t(lo))"
+        return F("Warmest %d° at %@ · coolest %d° at %@", Int(hi.temperature.rounded()), t(hi), Int(lo.temperature.rounded()), t(lo))
     }
 
     /// "Rain most likely at 3pm (60%)", or none expected.
@@ -517,7 +517,7 @@ extension WeatherCard {
         guard let top = hours.max(by: { $0.rainChance < $1.rainChance }), top.rainChance >= 15 else {
             return "No rain expected in the next 24 hours"
         }
-        return "Rain most likely at \(top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated)))) (\(top.rainChance)%)"
+        return F("Rain most likely at %@ (%d%%)", top.time.formatted(.dateTime.hour(.defaultDigits(amPM: .abbreviated))), top.rainChance)
     }
 }
 

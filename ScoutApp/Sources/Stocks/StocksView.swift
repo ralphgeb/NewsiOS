@@ -196,8 +196,8 @@ struct MarketTile: View {
     var body: some View {
         let q = stocks.quote(symbol)
         VStack(alignment: .leading, spacing: 6) {
-            Text(stocks.name(symbol)).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.secondary).lineLimit(1)
-            Text(StockFormat.price(q?.price, q))
+            Text(L(stocks.name(symbol))).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.secondary).lineLimit(1)
+            Text(L(StockFormat.price(q?.price, q)))
                 .font(Theme.number(17, weight: .bold)).foregroundStyle(Theme.text)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
@@ -273,14 +273,14 @@ struct StockRow: View {
         HStack(spacing: 12) {
             Monogram(name: q?.displayName, ticker: symbol)
             VStack(alignment: .leading, spacing: 1) {
-                Text(symbol).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text).lineLimit(1)
-                Text(stocks.name(symbol)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
+                Text(L(symbol)).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(L(stocks.name(symbol))).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             Sparkline(points: stocks.sparkline(symbol), baseline: q?.prevClose, down: q?.isDown ?? false)
                 .frame(width: 54, height: 26)
             VStack(alignment: .trailing, spacing: 4) {
-                Text(StockFormat.price(q?.price, q))
+                Text(L(StockFormat.price(q?.price, q)))
                     .font(Theme.number(16, weight: .bold)).foregroundStyle(Theme.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
@@ -304,7 +304,7 @@ struct ChangePill: View {
         Button {
             withAnimation(.snappy) { stocks.display = stocks.display.next }
         } label: {
-            Text(StockFormat.change(quote, stocks.display))
+            Text(L(StockFormat.change(quote, stocks.display)))
                 .font(Theme.number(12, weight: .bold))
                 .lineLimit(1)
                 .padding(.horizontal, 7)
@@ -323,7 +323,7 @@ struct ChangeText: View {
     var display: ChangeDisplay = .percent
 
     var body: some View {
-        Text(StockFormat.change(quote, display))
+        Text(L(StockFormat.change(quote, display)))
             .font(Theme.number(12, weight: .bold))
             .foregroundStyle(quote?.isDown == true ? Theme.accent : Theme.text)
             .lineLimit(1)
@@ -355,6 +355,7 @@ struct Sparkline: View {
             }
             .chartYScale(domain: lo...(hi > lo ? hi : lo + 1))
             .chartXAxis(.hidden)
+            .environment(\.layoutDirection, .leftToRight)   // prices run left to right, as on every market chart
             .chartYAxis(.hidden)
             .chartLegend(.hidden)
             .accessibilityHidden(true)
@@ -387,14 +388,14 @@ struct StockSearchView: View {
                             Monogram(name: e.name, ticker: e.symbol)
                             VStack(alignment: .leading, spacing: 1) {
                                 HStack(spacing: 6) {
-                                    Text(e.symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(Theme.text)
-                                    Text(e.kindTitle).font(.system(size: 10, weight: .bold)).textCase(.uppercase)
+                                    Text(L(e.symbol)).font(.system(size: 15, weight: .heavy)).foregroundStyle(Theme.text)
+                                    Text(L(e.kindTitle)).font(.system(size: 10, weight: .bold)).textCase(.uppercase)
                                         .padding(.horizontal, 5).padding(.vertical, 1)
                                         .background(Theme.track, in: Capsule()).foregroundStyle(Theme.secondary)
                                 }
-                                Text(e.name).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)
+                                Text(L(e.name)).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)
                                 if !e.exchange.isEmpty {
-                                    Text(e.exchange).font(.system(size: 11)).foregroundStyle(Theme.tertiary)
+                                    Text(L(e.exchange)).font(.system(size: 11)).foregroundStyle(Theme.tertiary)
                                 }
                             }
                             Spacer()

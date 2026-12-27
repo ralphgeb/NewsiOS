@@ -143,12 +143,12 @@ struct BriefingDigest: Hashable {
 
     init?(briefing: Briefing, topic: Topic) {
         if topic == .tech, let ed = briefing.editions.max(by: { $0.generated < $1.generated }) {
-            self.init(topic: topic, label: "\(ed.edition) tech briefing", title: ed.title,
+            self.init(topic: topic, label: L("\(ed.edition) tech briefing"), title: ed.title,
                       teaser: ed.notification, summary: ed.intro, lines: ed.topStories.map(\.title),
                       generated: ed.generated, id: ed.id)
         } else if let s = briefing.section(topic) {
             let part = (s.generated.map { Calendar.current.component(.hour, from: $0) } ?? 6) < 12 ? "Morning" : "Evening"
-            self.init(topic: topic, label: "\(part) \(topic.rawValue.lowercased()) briefing", title: s.title,
+            self.init(topic: topic, label: L("\(part) \(topic.rawValue.lowercased()) briefing"), title: s.title,
                       teaser: s.notification, summary: s.summary, lines: s.points.map(\.line),
                       generated: s.generated, id: "\(topic.rawValue)-\(s.generated?.timeIntervalSince1970 ?? 0)")
         } else {
@@ -158,7 +158,7 @@ struct BriefingDigest: Hashable {
 
     static let sample = BriefingDigest(
         topic: .tech, label: "Morning tech briefing",
-        title: "Your briefing arrives at 6:00 each morning",
+        title: F("Your briefing arrives at %@ each morning", BriefingTime.local),
         teaser: nil, summary: "The day's biggest stories, read and summarised for you.",
         lines: ["Top stories with pictures", "Listen in a minute or two", "Companies to watch"],
         generated: .now, id: "sample")

@@ -11,7 +11,7 @@ struct TopicChips: View {
         VStack(alignment: .leading, spacing: compact ? 14 : 22) {
             ForEach(Topic.allCases) { section in
                 VStack(alignment: .leading, spacing: compact ? 7 : 10) {
-                    Text(section.pickerTitle).scoutLabel()
+                    Text(L(section.pickerTitle)).scoutLabel()
                     FlowLayout(spacing: compact ? 6 : 8) {
                         ForEach(compact ? section.essentials : section.interests, id: \.self) { t in
                             Chip(title: t, on: store.interests.contains(t), small: compact) {
@@ -70,7 +70,7 @@ struct Chip: View {
             HStack(spacing: 5) {
                 // always there (hidden when off), so ticking a bubble never moves the others
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).opacity(on ? 1 : 0)
-                Text(title)
+                Text(L(title))
             }
             .font(.system(size: small ? 13 : 14, weight: .medium))
             .lineLimit(1)

@@ -24,14 +24,14 @@ struct StockCard: View {
             HStack(spacing: 12) {
                 Monogram(name: q?.displayName, ticker: symbol)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(symbol).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text).lineLimit(1)
-                    Text(stocks.name(symbol)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
+                    Text(L(symbol)).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text).lineLimit(1)
+                    Text(L(stocks.name(symbol))).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 Sparkline(points: stocks.sparkline(symbol), baseline: q?.prevClose, down: q?.isDown ?? false)
                     .frame(width: 54, height: 26)
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(StockFormat.price(q?.price, q))
+                    Text(L(StockFormat.price(q?.price, q)))
                         .font(Theme.number(16, weight: .bold)).foregroundStyle(Theme.text)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .contentTransition(.numericText())
@@ -42,7 +42,7 @@ struct StockCard: View {
 
             // the take: the summary's headline, or what the news says
             if let take = summary?.headline ?? pulse.leadReason {
-                Text(take)
+                Text(L(take))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Theme.text)
                     .lineLimit(isOpen ? nil : 2)
@@ -57,7 +57,7 @@ struct StockCard: View {
                     // charts stay open, one tap away)
                     VStack(alignment: .leading, spacing: 12) {
                     if let text = summary?.summary {
-                        Text(text)
+                        Text(L(text))
                             .font(.system(size: 14)).lineSpacing(2)
                             .foregroundStyle(Theme.text.opacity(0.8))
                             .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ struct StockCard: View {
                                     Image(systemName: Direction.arrow(r.direction))
                                         .font(.system(size: 10, weight: .bold))
                                         .foregroundStyle(r.direction == "down" ? Theme.accent : Theme.ink)
-                                    Text(r.text).font(.system(size: 13)).foregroundStyle(Theme.text)
+                                    Text(L(r.text)).font(.system(size: 13)).foregroundStyle(Theme.text)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
@@ -95,7 +95,7 @@ struct StockCard: View {
                         HStack {
                             Text("Charts and key numbers").font(.system(size: 14, weight: .semibold))
                             Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                            Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold))
                         }
                         .foregroundStyle(Theme.text)
                         .padding(.horizontal, 14).frame(height: 42)

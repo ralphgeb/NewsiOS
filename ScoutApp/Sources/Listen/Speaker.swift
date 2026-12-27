@@ -594,7 +594,7 @@ struct BriefingListen: View {
                 HStack {
                     Text("Listen").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
                     Spacer()
-                    Text(mine && clock.duration > 0 ? Self.remaining(clock.duration - clock.elapsed) : "\(minutes) min")
+                    Text(mine && clock.duration > 0 ? Self.remaining(clock.duration - clock.elapsed) : F("%d min", minutes))
                         .font(Theme.number(12, weight: .semibold)).foregroundStyle(Theme.secondary)
                 }
                 if on { PlaybackVisual(style: visual, playing: true, progress: clock.progress, size: 14, wide: true) }
@@ -619,7 +619,7 @@ struct BriefingListen: View {
     }
 
     private func play() async {
-        let title = "\(topic.title) briefing"
+        let title = F("%@ briefing", topic.title)
         guard hasPlus else { showPlus = true; return }
         if speaker.playing == id { speaker.toggle(); return }
         if index?.url(topic.rawValue, Self.voice) == nil { index = await AudioIndex.load() }
@@ -629,7 +629,7 @@ struct BriefingListen: View {
         } else {
             speaker.play(id, title: title, parts: Self.parts(brief), info: info)
         }
-        Stats.played("briefing", id: topic.rawValue, title: title)
+        Stats.played("briefing", id: topic.rawValue, title: "\(topic.rawValue) briefing")
     }
 
     static func parts(_ brief: SectionBrief) -> [String] {
@@ -650,13 +650,13 @@ enum PlayBriefing {
         let id = "brief-\(section)-\(brief?.generated?.timeIntervalSince1970 ?? 0)-\(voice)"
         let speaker = Speaker.shared
         if speaker.playing == id { speaker.toggle(); return }
-        let info = NowPlaying(title: brief?.title ?? "\(topic.title) briefing", subtitle: "\(topic.title) briefing", section: section)
+        let info = NowPlaying(title: brief?.title ?? F("%@ briefing", topic.title), subtitle: F("%@ briefing", topic.title), section: section)
         if let index = await AudioIndex.load(), let urls = Intro.urls(index, section, voice: voice) {
-            speaker.play(id, title: "\(topic.title) briefing", urls: urls, info: info)
-            Stats.played("briefing", id: section, title: "\(topic.title) briefing")
+            speaker.play(id, title: F("%@ briefing", topic.title), urls: urls, info: info)
+            Stats.played("briefing", id: section, title: "\(topic.rawValue) briefing")
             await speaker.waitUntilSounding()
         } else if let brief {
-            speaker.play(id, title: "\(topic.title) briefing", parts: BriefingListen.parts(brief), info: info)
+            speaker.play(id, title: F("%@ briefing", topic.title), parts: BriefingListen.parts(brief), info: info)
         }
     }
 }

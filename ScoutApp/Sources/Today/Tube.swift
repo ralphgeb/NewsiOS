@@ -223,12 +223,12 @@ struct TubeCard: View {
                     HStack(spacing: 8) {
                         Image(systemName: "tram.fill").font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.ink)
-                        Text(tube.city.network).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text)
+                        Text(L(tube.city.network)).font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.text)
                         Spacer(minLength: 4)
                         if tube.isLoading {
                             ProgressView().controlSize(.mini)
                         } else if let f = tube.fetched {
-                            Text(Format.time(f)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
+                            Text(L(Format.time(f))).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.tertiary)
                         }
                         Image(systemName: "chevron.down")
                             .font(.system(size: 11, weight: .bold))
@@ -238,7 +238,7 @@ struct TubeCard: View {
                     // folded: the second line says what's wrong, line by line
                     if compact {
                         if tube.lines.isEmpty {
-                            Text(summary(bad)).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
+                            Text(L(summary(bad))).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.secondary)
                         } else if bad.isEmpty {
                             HStack(spacing: 8) {
                                 Image(systemName: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(Theme.ink)
@@ -312,7 +312,7 @@ struct TubeCard: View {
         if tube.lines.isEmpty { return tube.failed ? "Unavailable" : "Loading…" }
         if bad.isEmpty { return "Good service" }
         if bad.count == 1, let line = bad.first { return "\(line.name): \(line.status)" }
-        return "\(bad.count) lines disrupted"
+        return F("%d lines disrupted", bad.count)
     }
 
     /// Lines with the same problem together, worst first: "Minor delays" with each line's colour.
@@ -339,7 +339,7 @@ struct TubeCard: View {
             HStack(spacing: 3) {
                 ForEach(g.lines) { line in
                     if let badge = line.badge {
-                        Text(badge)
+                        Text(L(badge))
                             .font(.system(size: badge.count > 2 ? 6 : 9, weight: .bold))
                             .foregroundStyle(line.badgeText)
                             .frame(width: 16, height: 16)
@@ -349,7 +349,7 @@ struct TubeCard: View {
                     }
                 }
             }
-            Text(g.status)
+            Text(L(g.status))
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(g.level == 2 ? Theme.accent : Theme.text)
         }
@@ -380,7 +380,7 @@ struct TubeCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     if let badge = line.badge {
-                        Text(badge)
+                        Text(L(badge))
                             .font(.system(size: badge.count > 2 ? 9 : 13, weight: .bold))
                             .foregroundStyle(line.badgeText)
                             .minimumScaleFactor(0.7)
@@ -390,8 +390,8 @@ struct TubeCard: View {
                         Capsule().fill(line.colour).frame(width: 4, height: 30)
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(line.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
-                        Text(line.status).font(.system(size: 13, weight: .medium))
+                        Text(L(line.name)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
+                        Text(L(line.status)).font(.system(size: 13, weight: .medium))
                             .foregroundStyle(line.level == 2 ? Theme.accent : Theme.secondary)
                     }
                     Spacer()
@@ -402,7 +402,7 @@ struct TubeCard: View {
                     }
                 }
                 if open == line.id, !line.reason.isEmpty {
-                    Text(line.reason).font(.system(size: 13)).foregroundStyle(Theme.text.opacity(0.8))
+                    Text(L(line.reason)).font(.system(size: 13)).foregroundStyle(Theme.text.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                         .padding(.leading, 14)
