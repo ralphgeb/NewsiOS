@@ -1,1 +1,7 @@
 ScoutApp/out/
+__pycache__/
+*.pyc
+.DS_Store
+ScoutApp/build/
+ScoutApp/build-test/
+ScoutApp/node_modules/

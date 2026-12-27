@@ -11,16 +11,16 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ · live from %@" = "%@ · مباشر من %@";
 "%@, %@. Show details" = "%@، %@. عرض التفاصيل";
-"%@, from %lld stories this week" = "%@، من %lld خبرًا هذا الأسبوع";
+"%@, from %lld stories this week" = "%@، بناءً على أخبار هذا الأسبوع (%lld)";
 "%@. Fold away" = "%@. إخفاء";
 "%@: %@" = "%@: %@";
 "%d lines disrupted" = "%d خطوط متعطلة";
 "%d min" = "%d د";
 "%d min · %@" = "%d د · %@";
 "%d of 4" = "%d من 4";
-"%d stories" = "%d خبرًا";
+"%d stories" = "الأخبار: %d";
 "%d%% chance of rain" = "احتمال المطر %d%%";
-"%dd ago" = "قبل %d يوم";
+"%dd ago" = "قبل %d أيام";
 "%dh ago" = "قبل %d س";
 "%dm ago" = "قبل %d د";
 "%lld min" = "%lld د";
@@ -68,7 +68,7 @@
 "Cards" = "البطاقات";
 "Carry on listening" = "تابع الاستماع";
 "Cars" = "السيارات";
-"Catch me up" = "اطلعني على المستجدات";
+"Catch me up" = "أطلِعني على المستجدات";
 "Central banks" = "البنوك المركزية";
 "Chance" = "الاحتمال";
 "Chance of rain" = "احتمال المطر";
@@ -191,7 +191,7 @@
 "Listen again" = "استمع مجددًا";
 "Listen in a minute or two" = "استمع في دقيقة أو اثنتين";
 "Listen to every briefing and story" = "استمع إلى كل ملخص وخبر";
-"Listen to the %@ briefing, %lld minutes" = "استمع إلى ملخص %@، %lld دقائق";
+"Listen to the %@ briefing, %lld minutes" = "استمع إلى ملخص %@، %lld د";
 "Listen to the briefing" = "استمع إلى الملخص";
 "Listen to the story" = "استمع إلى الخبر";
 "Listen to today's news" = "استمع إلى أخبار اليوم";
@@ -373,7 +373,7 @@
 "Shows the forecast and line status" = "يعرض التوقعات وحالة الخطوط";
 "Shows the next 12 hours as icons" = "يعرض الساعات الـ 12 القادمة كأيقونات";
 "Sky" = "سماء";
-"Sleet" = "صقيع";
+"Sleet" = "مطر متجمد";
 "Snow" = "ثلج";
 "Social media" = "وسائل التواصل";
 "Software & Apps" = "البرمجيات والتطبيقات";
@@ -448,7 +448,7 @@
 "Two briefings a day" = "ملخص كل صباح";
 "Typeface" = "الخط";
 "UK" = "بريطانيا";
-"UK business" = "أعمال المملكة المتحدة";
+"UK business" = "الأعمال في بريطانيا";
 "US" = "أمريكا";
 "US, by market value" = "الأمريكية، حسب القيمة السوقية";
 "Unavailable" = "غير متاح";
@@ -531,8 +531,8 @@
 "your briefings, back to back" = "ملخصاتك، متتالية";
 "your briefings, one after another" = "ملخصاتك، واحدًا تلو الآخر";
 "· %@" = "· %@";
-"· %lld SOURCES" = "· %lld مصدر";
-"· %lld stories reviewed" = "· %lld خبرًا تمت مراجعته";
+"· %lld SOURCES" = "· المصادر: %lld";
+"· %lld stories reviewed" = "· الأخبار المراجَعة: %lld";
 "· Image: %@" = "· الصورة: %@";
 "%d lines delayed" = "%d خطوط متأخرة";
 "Good Service" = "خدمة جيدة";
