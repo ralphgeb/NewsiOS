@@ -7,7 +7,16 @@ on:
     paths:
       - "ScoutApp/**"
       - ".github/workflows/scout-build.yml"
+      # App Store pictures, texts and tools aren't app code
+      - "!ScoutApp/tools/**"
+      - "!ScoutApp/**/*.md"
   workflow_dispatch:
+
+# Pushes often come in a row: a newer one replaces a check still waiting for a Mac (a run cancelled
+# this way sends no "Run failed" email, where one that waited too long for a Mac did).
+concurrency:
+  group: scout-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
