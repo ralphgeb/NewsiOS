@@ -8,11 +8,15 @@ The app screens come from tools/appstore/shots: iPhone 17 Pro simulator screensh
 (1206 x 2622, 9:41, everything unlocked) made by the "Scout – App Store screenshots" workflow.
 The Audio Widgets page draws the widgets themselves, with today's briefings.
 Writes OUT_DIR/<size>/01.png … 06.png. Needs Playwright (node) for rendering.
+
+SCOUT_LANG=ar makes the Arabic pages (right to left, from tools/appstore/shots-ar, the workflow's
+Arabic run); its first page says what Scout is for Arabic readers: Western news, in Arabic.
 """
 import html, json, os, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHOTS = os.environ.get("SCOUT_SHOTS") or os.path.join(HERE, "shots")
+AR = os.environ.get("SCOUT_LANG") == "ar"
+SHOTS = os.environ.get("SCOUT_SHOTS") or os.path.join(HERE, "shots-ar" if AR else "shots")
 SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778), "6.3": (1206, 2622)}
 ACCENT = "#E25555"
 DATA = "https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json"
@@ -27,6 +31,20 @@ PAGES = [
     {"widgets": True, "head": "Audio Widgets", "sub": "No time to open the app?<br>Listen straight from your Home Screen", "tone": 0},
     {"shot": "story-light", "head": "Every Story in Two Minutes", "sub": "The key points, and a link to the original", "tone": 2},
 ]
+PAGES_AR = [
+    {"intro": True, "outlets": True, "shot": "briefings-dark", "head": "أخبار الغرب<br>بالعربية", "sub": "", "tone": 1},
+    {"shot": "today-dark", "head": "أخبارك، مرتّبة", "sub": "أهم الأخبار والطقس وأسهمك في صفحة واحدة", "tone": 0},
+    {"shot": "briefings-light", "head": "ملخص كل صباح", "sub": "جاهز بحلول السابعة صباحًا بتوقيت السعودية", "tone": 1},
+    {"shot": "finance-dark", "head": "أخبار مختارة لك", "sub": "ملخصات بالذكاء الاصطناعي للمواضيع التي تتابعها", "tone": 2},
+    {"shot": "stock-light", "head": "الأسهم في الأخبار", "sub": "اعرف ما الذي يتحرك، ولماذا", "tone": 1},
+    {"looks": ["look-ocean-bold", "look-blush", "look-forest-bold"], "head": "اجعله على ذوقك", "sub": "ألوان ومظاهر وأيقونات تناسب أسلوبك", "tone": 2},
+    {"widgets": True, "head": "أدوات صوتية", "sub": "لا وقت لفتح التطبيق؟<br>استمع مباشرة من الشاشة الرئيسية", "tone": 0},
+    {"shot": "story-light", "head": "كل خبر في دقيقتين", "sub": "النقاط الرئيسية، مع رابط للمصدر الأصلي", "tone": 2},
+]
+if AR:
+    PAGES = PAGES_AR
+# the outlets Scout reads, on the Arabic first page (names as the outlets write them)
+OUTLETS = ["Reuters", "BBC", "Bloomberg", "Financial Times", "The Verge", "Vogue", "CNBC", "The Guardian"]
 # Scout's teal, a little different on each page so the row reads as a set
 TONES = [("#145565", "#0B2F3B"), ("#126070", "#0A3340"), ("#17505F", "#0C2A36")]
 
@@ -54,6 +72,12 @@ def briefing_lines():
         b = json.load(urllib.request.urlopen(DATA, timeout=20))
         s = b.get("sections", {})
         ed = (b.get("editions") or [{}])[0]
+        if AR:   # the Arabic copies the news server writes next to the English
+            def ar(o, k):
+                m = {x.replace("_", "").lower(): v for x, v in ((o.get("ar") or {}).items())}
+                return m.get(k.replace("_", "").lower()) or o.get(k, "")
+            s = {k: {**v, "title": ar(v, "title"), "summary": ar(v, "summary")} for k, v in s.items()}
+            ed = {**ed, "title": ar(ed, "title")}
         return {
             "lead": ed.get("title") or s.get("Tech", {}).get("title", ""),
             "Finance": s.get("Finance", {}).get("title", ""),
@@ -70,19 +94,25 @@ def briefing_lines():
 def widgets_screen():
     lines = briefing_lines()
     t = {k: html.escape(v) for k, v in lines.items() if isinstance(v, str)}
-    heads = "".join(f'<div class="hl"><span>{html.escape(sec)}</span>{html.escape(h)}</div>' for sec, h in lines.get("heads", [])[:3])
+    W = WORDS_AR if AR else WORDS
+    heads = "".join(f'<div class="hl"><span>{html.escape(W.get(sec, sec))}</span>{html.escape(h)}</div>' for sec, h in lines.get("heads", [])[:3])
     play = '<div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="#fff"/></svg></div>'
     dots = '<div class="dots"><i></i><i class="on"></i><i></i><i></i></div>'
     return f'''<div class="home">
   <div class="status"><span>9:41</span><span class="ic"><b></b><b></b><b></b><b></b><em></em></span></div>
   <div class="wgrid">
-    <div class="w small"><div class="lbl"><span class="dot"></span>TOP STORY · 6:00</div><div class="big">{t["lead"]}</div></div>
-    <div class="w small"><div class="lbl">🎧 LISTEN</div><div class="sec">Finance</div><div class="line">{t["Finance"]}</div>{play}{dots}</div>
-    <div class="w wide"><div class="left"><div class="lbl">🎧 LISTEN</div><div class="sec">World</div>{play}</div>
+    <div class="w small"><div class="lbl"><span class="dot"></span>{W["TOP STORY · 6:00"]}</div><div class="big">{t["lead"]}</div></div>
+    <div class="w small"><div class="lbl">🎧 {W["LISTEN"]}</div><div class="sec">{W["Finance"]}</div><div class="line">{t["Finance"]}</div>{play}{dots}</div>
+    <div class="w wide"><div class="left"><div class="lbl">🎧 {W["LISTEN"]}</div><div class="sec">{W["World"]}</div>{play}</div>
       <div class="right"><div class="wt">{t["World"]}</div><div class="wb">{t["WorldText"]}</div></div>{dots}</div>
-    <div class="w wide heads"><div class="lbl"><span class="dot"></span>HEADLINES</div>{heads}</div>
+    <div class="w wide heads"><div class="lbl"><span class="dot"></span>{W["HEADLINES"]}</div>{heads}</div>
   </div>
 </div>'''
+
+
+WORDS = {"TOP STORY · 6:00": "TOP STORY · 6:00", "LISTEN": "LISTEN", "HEADLINES": "HEADLINES", "Finance": "Finance", "World": "World"}
+WORDS_AR = {"TOP STORY · 6:00": "الخبر الأبرز · 7:00", "LISTEN": "استمع", "HEADLINES": "العناوين", "Finance": "المال", "World": "العالم",
+            "Tech": "التقنية", "Fashion": "الموضة"}
 
 
 LOGO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "scout-logo.svg"))
@@ -96,8 +126,23 @@ FEATURES = [
 ]
 
 
+FEATURES_AR = [
+    ("من أكبر المصادر الغربية", "أكثر من 180 موقعًا من أمريكا وبريطانيا وأوروبا",
+     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+    ("مترجمة وملخصة لك", "النقاط الرئيسية لكل خبر، بالعربية، في دقيقتين",
+     '<path d="M4 6h16M4 12h16M4 18h10"/>'),
+    ("استمع إلى ملخصك", "كل ملخص بصوت طبيعي، كالبودكاست",
+     '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/>'),
+]
+if AR:
+    FEATURES = FEATURES_AR
+
+
 ICONS = os.path.abspath(os.path.join(HERE, "..", "..", "Sources", "Assets.xcassets"))
 ICON_ROW = ["AppIcon", "AppIcon-Ocean", "AppIcon-Sky", "AppIcon-Blush", "AppIcon-Forest", "AppIcon-Dusk", "AppIcon-Sand"]
+
+
+SWATCHES = [("#4FC3E8", "محيط" if AR else "Ocean"), ("#E46C9A", "وردي" if AR else "Blush"), ("#6CCF7E", "غابة" if AR else "Forest")]
 
 
 def looks_html(p):
@@ -110,7 +155,15 @@ def looks_html(p):
       <div class="side left">{phone(shot_img(a), 780)}</div>
       <div class="side right">{phone(shot_img(c), 780)}</div>
       <div class="mid">{phone(shot_img(b), 880)}</div>
-      <div class="swatches"><span style="--c:#4FC3E8">Ocean</span><span style="--c:#E46C9A">Blush</span><span style="--c:#6CCF7E">Forest</span></div></div></div>'''
+      <div class="swatches">{"".join(f'<span style="--c:{c}">{n}</span>' for c, n in SWATCHES)}</div></div></div>'''
+
+
+def outlets_html():
+    """Western outlets' names, flowing into Arabic: what Scout does for Arabic readers, at a glance."""
+    chips = "".join(f'<span>{html.escape(o)}</span>' for o in OUTLETS)
+    return f'''<div class="outlets"><div class="chips" dir="ltr">{chips}</div>
+    <div class="into"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+    <b>بالعربية</b></div></div>'''
 
 
 def intro_html(p):
@@ -119,8 +172,9 @@ def intro_html(p):
     return f'''<div class="intro">
     <img class="mark" src="file://{LOGO}">
     <h1 class="big">{p["head"]}</h1>
+    {outlets_html() if p.get("outlets") else ""}
     <div class="feats">{cards}</div>
-    <div class="peek">{phone(shot_img(p["shot"]), 1060)}</div></div>'''
+    <div class="peek"{' style="top:2010px"' if p.get("outlets") else ""}>{phone(shot_img(p["shot"]), 1060)}</div></div>'''
 
 
 def page_html(i, size):
@@ -132,12 +186,13 @@ def page_html(i, size):
     inner = widgets_screen() if p.get("widgets") else shot_img(p["shot"]) if p.get("shot") else ""
     content = intro_html(p) if p.get("intro") else looks_html(p) if p.get("looks") else f'''<div class="col"><div class="words"><h1>{p["head"]}</h1><div class="sub">{p["sub"]}</div></div>
     <div class="phonewrap">{phone(inner, 1110)}</div></div>'''
-    return f'''<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&display=block" rel="stylesheet">
+    font = "'IBM Plex Sans Arabic', 'Inter', sans-serif" if AR else "'Inter', -apple-system, sans-serif"
+    return f'''<!doctype html><html{' dir="rtl" lang="ar"' if AR else ''}><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500..900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=block" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; }}
   html, body {{ width: {W}px; height: {H}px; overflow: hidden; }}
-  body {{ background: linear-gradient(180deg, {a} 0%, {b} 100%); position: relative; color: #fff; font-family: 'Inter', -apple-system, sans-serif; }}
+  body {{ background: linear-gradient(180deg, {a} 0%, {b} 100%); position: relative; color: #fff; font-family: {font}; }}
   .stage {{ position: absolute; left: 0; top: 0; width: {D}px; height: {H / s}px; transform: scale({s}); transform-origin: 0 0; }}
   .glow {{ position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 0%, rgba(120,220,230,.22), transparent 70%),
            radial-gradient(900px 600px at 50% 100%, rgba(0,0,0,.35), transparent 70%); }}
@@ -177,6 +232,15 @@ def page_html(i, size):
   .swatches span {{ display: inline-flex; align-items: center; gap: 16px; padding: 16px 30px; border-radius: 999px; background: rgba(255,255,255,.12);
                    border: 2px solid rgba(255,255,255,.2); font-size: 40px; font-weight: 750; }}
   .swatches span::before {{ content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: 0 0 20px var(--c); }}
+  /* Arabic: no tight tracking (it breaks joined letters), a little more line height */
+  {"h1, .sub, .ft, .fs, .sec, .big, .hl, .wt, .wb, .lbl, .swatches span { letter-spacing: 0 !important; } h1 { line-height: 1.2 !important; } .intro h1.big { font-size: 140px; line-height: 1.1 !important; margin-top: 36px; } .intro { padding-top: 120px !important; } .feats { margin-top: 44px; gap: 24px; } .ft { font-size: 58px; } .hl span { margin-right: 0; margin-left: 14px; }" if AR else ""}
+  .outlets {{ margin-top: 46px; width: 1180px; display: flex; flex-direction: column; align-items: center; gap: 22px; }}
+  .chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }}
+  .chips span {{ font-family: Georgia, 'Times New Roman', serif; font-size: 40px; font-weight: 700; padding: 12px 28px; border-radius: 999px;
+                 background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.18); color: rgba(255,255,255,.92); }}
+  .into {{ display: flex; flex-direction: column; align-items: center; gap: 6px; }}
+  .into svg {{ width: 64px; height: 64px; opacity: .8; }}
+  .into b {{ font-size: 64px; font-weight: 700; padding: 10px 56px; border-radius: 999px; background: {ACCENT}; box-shadow: 0 16px 40px rgba(226,85,85,.45); }}
   .peek {{ position: absolute; left: 50%; top: 1640px; transform: translateX(-50%); }}
   .phone {{ background: linear-gradient(145deg, #8E959E, #3A3F46 40%, #6F767F 70%, #2C3036); box-shadow: 0 80px 140px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.3); }}
   .bezel {{ background: #000; }}

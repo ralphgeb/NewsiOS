@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHOTS = os.path.join(HERE, "shots")
+SHOTS = os.path.join(HERE, "shots-ar" if os.environ.get("SCOUT_LANG") == "ar" else "shots")
 # name: (the theme's light background, the stronger colour it becomes)
 TINTS = {
     "look-ocean": ((0xF4, 0xF7, 0xFA), (0x9E, 0xDC, 0xF0)),
