@@ -12,7 +12,7 @@ Writes OUT_DIR/<size>/01.png … 06.png. Needs Playwright (node) for rendering.
 SCOUT_LANG=ar makes the Arabic pages (right to left, from tools/appstore/shots-ar, the workflow's
 Arabic run); its first page says what Scout is for Arabic readers: Western news, in Arabic.
 """
-import html, json, os, subprocess, sys, urllib.request
+import html, json, os, shutil, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AR = os.environ.get("SCOUT_LANG") == "ar"
@@ -63,6 +63,8 @@ def phone(inner, width):
 
 
 def shot_img(name):
+    if name.endswith("-bold") and not os.path.exists(os.path.join(SHOTS, name + ".png")):
+        name = name[:-5]
     return f'<img class="shot" src="file://{os.path.join(SHOTS, name + ".png")}">'
 
 
@@ -300,7 +302,16 @@ def main():
             jobs.append({"html": "file://" + os.path.abspath(page), "png": os.path.join(d, f"{i + 1:02d}.png"), "w": W, "h": H})
     with open(os.path.join(out, "_jobs.json"), "w") as f:
         json.dump(jobs, f)
-    subprocess.run(["node", os.path.join(HERE, "shoot.js"), os.path.join(out, "_jobs.json")], check=True)
+    if shutil.which("node"):
+        subprocess.run(["node", os.path.join(HERE, "shoot.js"), os.path.join(out, "_jobs.json")], check=True)
+        return
+    # no Node (a Mac without it): Google Chrome's own headless screenshots
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    for j in jobs:
+        subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                        f"--window-size={j['w']},{j['h']}", "--virtual-time-budget=8000", "--allow-file-access-from-files",
+                        f"--screenshot={os.path.abspath(j['png'])}", j["html"]], check=True, capture_output=True)
+        print(j["png"])
 
 
 if __name__ == "__main__":
