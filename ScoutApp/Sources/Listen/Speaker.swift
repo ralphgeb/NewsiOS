@@ -687,7 +687,7 @@ enum NowPlayingArt {
                 VStack(alignment: .leading, spacing: 10) {
                     ScoutMark(color: .white).frame(width: 64, height: 64)
                     Spacer()
-                    Text("Your \(edition.lowercased()) briefing")
+                    Text(L("Your \(edition.lowercased()) briefing"))
                         .font(.system(size: 30, weight: .heavy)).tracking(-0.5).foregroundStyle(.white)
                     Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white.opacity(0.7))

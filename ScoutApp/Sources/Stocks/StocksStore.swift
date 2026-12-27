@@ -119,7 +119,8 @@ struct StockSummary: Decodable, Hashable {
     var sentiment: String?
     var generated: Date?
 
-    enum CodingKeys: String, CodingKey { case headline, summary, sentiment, generated }
+    enum CodingKeys: String, CodingKey { case headline, summary, sentiment, generated, ar }
+    private struct Arabic: Decodable { var headline: String?; var summary: String? }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -127,6 +128,11 @@ struct StockSummary: Decodable, Hashable {
         summary = c.lenient(.summary)
         sentiment = c.lenient(.sentiment)
         generated = c.date(.generated)
+        // the Arabic copy, for readers using the app in Arabic
+        if AppLanguage.current.isArabic, let ar = try? c.decodeIfPresent(Arabic.self, forKey: .ar) {
+            headline = ar.headline ?? headline
+            summary = ar.summary ?? summary
+        }
     }
 }
 

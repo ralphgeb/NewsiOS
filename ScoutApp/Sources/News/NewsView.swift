@@ -88,8 +88,8 @@ struct NewsView: View {
 
     /// "Your morning briefing" or "Your evening briefing" (or which day's it is, when it's older).
     private var subtitle: String {
-        guard let u = store.updated else { return store.isLoading ? "Loading…" : "Waiting for the first update" }
-        return Calendar.current.isDateInToday(u) ? "Your \(shownEdition.lowercased()) briefing" : Format.briefing(u)
+        guard let u = store.updated else { return store.isLoading ? L("Loading…") : L("Waiting for the first update") }
+        return Calendar.current.isDateInToday(u) ? L("Your \(shownEdition.lowercased()) briefing") : Format.briefing(u)
     }
 
     private func go(to next: NewsSection) {

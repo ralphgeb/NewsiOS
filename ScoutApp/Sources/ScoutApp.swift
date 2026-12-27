@@ -65,6 +65,7 @@ struct ScoutApp: App {
                     LanguageBundle.apply(AppLanguage(rawValue: new) ?? .english)
                     Self.flipUIKit(AppLanguage(rawValue: new) ?? .english)
                     store.languageChanged()
+                    Task { await stocks.refreshFile() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
