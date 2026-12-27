@@ -34,7 +34,8 @@ struct HistoryView: View {
 
     private var subtitle: String {
         let n = list == .history ? store.history.count : store.saved.count
-        return list == .history ? "\(n) stor\(n == 1 ? "y" : "ies") read" : "\(n) saved"
+        if list == .saved { return F("%@ saved", "\(n)") }
+        return n == 1 ? L("1 story read") : F("%@ stories read", "\(n)")
     }
 
     // MARK: History

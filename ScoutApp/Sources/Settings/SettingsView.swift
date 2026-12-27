@@ -405,7 +405,7 @@ struct SettingsView: View {
     private var appearanceSection: some View {
         Section {
             Picker("Mode", selection: $look.appearance.mode) {
-                ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
+                ForEach(AppearanceMode.allCases) { Text(L($0.title)).tag($0) }
             }
             .pickerStyle(.segmented)
             ScrollView(.horizontal, showsIndicators: false) {
