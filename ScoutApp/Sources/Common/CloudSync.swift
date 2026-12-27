@@ -218,7 +218,7 @@ final class Profile: ObservableObject {
     }
 
     func setPhoto(_ image: UIImage?) {
-        photo = image.map(Self.square)
+        photo = image.map { Self.square($0) }
         if let photo, let data = photo.jpegData(compressionQuality: 0.8) {
             try? data.write(to: Self.photoURL, options: .atomic)
         } else {

@@ -59,7 +59,7 @@ jobs:
           APP=$(ls -d ScoutApp/build/Build/Products/Debug-iphonesimulator/Scout.app)
           LANG_ARGS=(); OUT=ScoutApp/tools/appstore/shots; LAT=51.5072; LON=-0.1276
           if [ "${{ inputs.language }}" = "ar" ]; then
-            LANG_ARGS=(-scout.language ar -AppleLanguages "(ar)" -AppleLocale ar_SA)
+            LANG_ARGS=(-scout.language ar -AppleLanguages "(ar)" -AppleLocale "ar_SA@calendar=gregorian;numbers=latn")
             OUT=ScoutApp/tools/appstore/shots-ar; LAT=24.7136; LON=46.6753
           fi
           rm -rf "$OUT"; mkdir -p "$OUT"

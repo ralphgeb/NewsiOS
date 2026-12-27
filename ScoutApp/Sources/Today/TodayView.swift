@@ -84,7 +84,11 @@ struct TodayView: View {
     }
 
     private var hidden: Set<TodayCard> {
-        Set(hiddenRaw.split(separator: ",").compactMap { TodayCard(rawValue: String($0)) })
+        // Scout has metro status only for London, New York and Paris: elsewhere (Saudi Arabia, say)
+        // the metro starts hidden until the reader turns it on.
+        if UserDefaults.standard.object(forKey: "today.hidden") == nil,
+           !["GB", "US", "FR"].contains(Locale.current.region?.identifier ?? "GB") { return [.tube] }
+        return Set(hiddenRaw.split(separator: ",").compactMap { TodayCard(rawValue: String($0)) })
     }
 
     private func visible(_ page: FrontPage) -> [TodayCard] {

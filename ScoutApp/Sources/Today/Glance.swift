@@ -115,7 +115,7 @@ struct GlanceCard: View {
     /// "Cloudy · London", or the rain when it's likely.
     private func weatherLine(_ r: WeatherModel.Report) -> String {
         if let rain = r.rainChance, rain >= 40 { return F("%d%% chance of rain", rain) }
-        return "\(WeatherCode.label(r.code, day: r.isDay)) · \(r.place)"
+        return "\(L(WeatherCode.label(r.code, day: r.isDay))) · \(L(r.place))"
     }
 
     @ViewBuilder
@@ -124,7 +124,7 @@ struct GlanceCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
                 Image(systemName: "tram.fill").font(.system(size: 10, weight: .bold))
-                Text(L(tube.city.network.uppercased())).font(.system(size: 10, weight: .heavy)).tracking(0.8)
+                Text(L(tube.city.network).uppercased()).font(.system(size: 10, weight: .heavy)).tracking(0.8)
             }
             .foregroundStyle(Theme.secondary)
             if tube.lines.isEmpty {
@@ -155,8 +155,8 @@ struct GlanceCard: View {
 
     /// "Central: minor delays", or "3 lines delayed".
     private func tubeLine(_ bad: [TubeService.Line]) -> String {
-        if bad.count == 1, let l = bad.first { return "\(l.name.replacingOccurrences(of: " line", with: "")): \(l.status.lowercased())" }
-        return "\(bad.count) lines \(bad.contains { $0.level == 2 } ? "disrupted" : "delayed")"
+        if bad.count == 1, let l = bad.first { return "\(l.name.replacingOccurrences(of: " line", with: "")): \(AppLanguage.current.isArabic ? L(l.status) : l.status.lowercased())" }
+        return bad.contains { $0.level == 2 } ? F("%d lines disrupted", bad.count) : F("%d lines delayed", bad.count)
     }
 
     private var accessibilitySummary: String {

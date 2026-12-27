@@ -22,6 +22,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         let l = guess()
         Shared.defaults.set(l.rawValue, forKey: key)
         UserDefaults.standard.set([l.rawValue], forKey: "AppleLanguages")
+        l.applyRegion()
         return l
     }
 
@@ -35,12 +36,21 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         Shared.defaults.set(l.rawValue, forKey: key)
         // system parts (share sheets, permission alerts, date pickers) follow from the next launch
         UserDefaults.standard.set([l.rawValue], forKey: "AppleLanguages")
+        l.applyRegion()
         LanguageBundle.apply(l)
+    }
+
+    /// Dates and numbers in Arabic: the Gregorian calendar and Western digits, as in the news itself
+    /// (the phone's region stays as it is otherwise). Takes effect from the next launch.
+    func applyRegion() {
+        let region = Locale.current.region?.identifier ?? "SA"
+        if isArabic { UserDefaults.standard.set("ar_\(region)@calendar=gregorian;numbers=latn", forKey: "AppleLocale") }
+        else if (UserDefaults.standard.string(forKey: "AppleLocale") ?? "").hasPrefix("ar_") { UserDefaults.standard.removeObject(forKey: "AppleLocale") }
     }
 
     var isArabic: Bool { self == .arabic }
     /// Arabic words, Western digits (as most Saudi news and finance apps show prices).
-    var locale: Locale { isArabic ? Locale(identifier: "ar@numbers=latn") : Locale(identifier: "en_GB") }
+    var locale: Locale { isArabic ? Locale(identifier: "ar_SA@calendar=gregorian;numbers=latn") : Locale(identifier: "en_GB") }
     var direction: LayoutDirection { isArabic ? .rightToLeft : .leftToRight }
     /// The name of each language in itself, for the Settings picker.
     var nativeName: String { isArabic ? "العربية" : "English" }

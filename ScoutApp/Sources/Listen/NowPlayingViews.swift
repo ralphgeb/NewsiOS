@@ -439,7 +439,7 @@ struct PlayMyBriefings: View {
                         }
                         .font(.system(size: 11, weight: .heavy)).tracking(0.6).textCase(.uppercase)
                         .foregroundStyle(Theme.accent)
-                        Text(on ? "Playing now" : mine ? "Carry on listening" : words.0)
+                        Text(on ? L("Playing now") : mine ? L("Carry on listening") : L(words.0))
                             .font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.text)
                         Text(on || mine || embedded ? sections.map(\.title).joined(separator: " · ") : F("%d min · %@", minutes, sections.map(\.title).joined(separator: L(", "))))
                             .font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)

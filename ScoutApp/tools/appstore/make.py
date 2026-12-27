@@ -43,8 +43,8 @@ PAGES_AR = [
 ]
 if AR:
     PAGES = PAGES_AR
-# the outlets Scout reads, on the Arabic first page (names as the outlets write them)
-OUTLETS = ["Reuters", "BBC", "Bloomberg", "Financial Times", "The Verge", "Vogue", "CNBC", "The Guardian"]
+# the Western outlets Scout reads, on the Arabic first page
+OUTLETS = ["رويترز", "بي بي سي", "بلومبرغ", "فايننشال تايمز", "ذا فيرج", "فوغ", "سي إن بي سي", "الغارديان"]
 # Scout's teal, a little different on each page so the row reads as a set
 TONES = [("#145565", "#0B2F3B"), ("#126070", "#0A3340"), ("#17505F", "#0C2A36")]
 
@@ -161,7 +161,7 @@ def looks_html(p):
 def outlets_html():
     """Western outlets' names, flowing into Arabic: what Scout does for Arabic readers, at a glance."""
     chips = "".join(f'<span>{html.escape(o)}</span>' for o in OUTLETS)
-    return f'''<div class="outlets"><div class="chips" dir="ltr">{chips}</div>
+    return f'''<div class="outlets"><div class="chips">{chips}</div>
     <div class="into"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
     <b>بالعربية</b></div></div>'''
 
@@ -236,7 +236,7 @@ def page_html(i, size):
   {"h1, .sub, .ft, .fs, .sec, .big, .hl, .wt, .wb, .lbl, .swatches span { letter-spacing: 0 !important; } h1 { line-height: 1.2 !important; } .intro h1.big { font-size: 140px; line-height: 1.1 !important; margin-top: 36px; } .intro { padding-top: 120px !important; } .feats { margin-top: 44px; gap: 24px; } .ft { font-size: 58px; } .hl span { margin-right: 0; margin-left: 14px; }" if AR else ""}
   .outlets {{ margin-top: 46px; width: 1180px; display: flex; flex-direction: column; align-items: center; gap: 22px; }}
   .chips {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }}
-  .chips span {{ font-family: Georgia, 'Times New Roman', serif; font-size: 40px; font-weight: 700; padding: 12px 28px; border-radius: 999px;
+  .chips span {{ font-size: 40px; font-weight: 700; padding: 12px 28px; border-radius: 999px;
                  background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.18); color: rgba(255,255,255,.92); }}
   .into {{ display: flex; flex-direction: column; align-items: center; gap: 6px; }}
   .into svg {{ width: 64px; height: 64px; opacity: .8; }}

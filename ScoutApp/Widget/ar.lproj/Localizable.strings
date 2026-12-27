@@ -534,3 +534,17 @@
 "· %lld SOURCES" = "· %lld مصدر";
 "· %lld stories reviewed" = "· %lld خبرًا تمت مراجعته";
 "· Image: %@" = "· الصورة: %@";
+"%d lines delayed" = "%d خطوط متأخرة";
+"Good Service" = "خدمة جيدة";
+"Minor Delays" = "تأخيرات طفيفة";
+"Severe Delays" = "تأخيرات كبيرة";
+"Part Closure" = "إغلاق جزئي";
+"Planned Closure" = "إغلاق مجدول";
+"Part Suspended" = "توقف جزئي";
+"Suspended" = "متوقف";
+"Service Closed" = "الخدمة مغلقة";
+"Reduced Service" = "خدمة مخفضة";
+"Special Service" = "خدمة خاصة";
+"Riyadh" = "الرياض";
+"Jeddah" = "جدة";
+"Dubai" = "دبي";
