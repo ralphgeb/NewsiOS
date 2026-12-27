@@ -67,14 +67,15 @@ struct Chip: View {
         Button {
             withAnimation(.snappy(duration: 0.25)) { action() }
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: fill ? 3 : 5) {
                 // always there (hidden when off), so ticking a bubble never moves the others
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).opacity(on ? 1 : 0)
-                Text(L(title))
+                // a longer word (بريطانيا) shrinks a little rather than being cut off
+                Text(L(title)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .font(.system(size: small ? 13 : 14, weight: .medium))
             .lineLimit(1)
-            .padding(.horizontal, small ? 11 : 13)
+            .padding(.horizontal, fill ? 8 : (small ? 11 : 13))
             .frame(maxWidth: fill ? .infinity : nil)
             .frame(height: small ? 30 : 34)
             .background(on ? Theme.ink : Theme.card, in: Capsule())
