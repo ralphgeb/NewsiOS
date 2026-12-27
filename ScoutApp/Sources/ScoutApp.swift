@@ -13,7 +13,8 @@ struct ScoutApp: App {
     @StateObject private var tube = TubeService()
     @StateObject private var stocks = StocksStore()
     @AppStorage("onboarded") private var onboarded = false
-    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
+    @ObservedObject private var languageState = LanguageState.shared
+    private var language: String { languageState.code }
     private static let refreshID = "com.ralphgeb.scout.refresh"
 
     init() {
@@ -138,7 +139,8 @@ struct RootView: View {
     @State private var showSettings = false
     @State private var showPlus = false
     @State private var tab = 0
-    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
+    @ObservedObject private var languageState = LanguageState.shared
+    private var language: String { languageState.code }
     /// The iPhone Duo (its screens are far squarer than any other iPhone's); fixed for the device.
     private let foldable = DuoScreen.isFoldable
 

@@ -204,7 +204,8 @@ struct SettingsView: View {
 
     @ObservedObject private var profile = Profile.shared
     @ObservedObject private var cloud = CloudSync.shared
-    @AppStorage(AppLanguage.key, store: Shared.defaults) private var language = AppLanguage.current.rawValue
+    @ObservedObject private var languageState = LanguageState.shared
+    private var language: String { languageState.code }
 
     private var profileSection: some View {
         Section {
@@ -230,8 +231,9 @@ struct SettingsView: View {
         Section {
             // the new language is in place before anything redraws: the whole app, this page included, turns at once
             Picker(selection: Binding(get: { language }, set: { new in
-                AppLanguage.set(AppLanguage(rawValue: new) ?? .english)
-                withAnimation(.easeInOut(duration: 0.25)) { language = new }
+                let l = AppLanguage(rawValue: new) ?? .english
+                ScoutApp.flipUIKit(l)
+                withAnimation(.easeInOut(duration: 0.25)) { AppLanguage.set(l) }
             })) {
                 ForEach(AppLanguage.allCases) { l in Text(verbatim: l.nativeName).tag(l.rawValue) }
             } label: {

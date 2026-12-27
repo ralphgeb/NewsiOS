@@ -153,7 +153,7 @@ final class CloudSync: ObservableObject {
             }
             UserDefaults.standard.set(remoteAt, forKey: "icloud.settingsAt")
             if let lang = settings["scout.language"].flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) as? String }).flatMap(AppLanguage.init) {
-                LanguageBundle.apply(lang)
+                if lang.rawValue != LanguageState.shared.code { ScoutApp.flipUIKit(lang); AppLanguage.set(lang) }
             }
         }
         // removals and clears from the other phones

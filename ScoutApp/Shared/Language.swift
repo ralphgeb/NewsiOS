@@ -34,6 +34,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     static func set(_ l: AppLanguage) {
         Shared.defaults.set(l.rawValue, forKey: key)
+        defer { LanguageState.shared.code = l.rawValue }   // views redraw once everything below is in place
         // system parts (share sheets, permission alerts, date pickers) follow from the next launch
         UserDefaults.standard.set([l.rawValue], forKey: "AppleLanguages")
         l.applyRegion()
@@ -105,4 +106,12 @@ enum BriefingTime {
     }
     /// Today's briefing hasn't come in yet (before 7:00 in Riyadh).
     static var stillToday: Bool { riyadh.component(.hour, from: .now) < 7 }
+}
+
+/// The language on show, for views to watch. (@AppStorage can't be used: the saved key has a dot
+/// in it, "scout.language", and the change notices it relies on read dots as paths, so views never
+/// heard about a switch.)
+final class LanguageState: ObservableObject {
+    static let shared = LanguageState()
+    @Published var code: String = AppLanguage.current.rawValue
 }
