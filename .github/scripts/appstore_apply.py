@@ -84,10 +84,11 @@ def apply(listing):
     infos = get(f"/apps/{app}/appInfos")["data"]
     info = next((i for i in infos if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) != "READY_FOR_SALE"), infos[0])
     info_locs = get(f"/appInfos/{info['id']}/appInfoLocalizations")["data"]
-    ver_locs = get(f"/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
     for locale, texts in listing["languages"].items():
         if any(k in texts for k in INFO_FIELDS):
             upsert("appInfoLocalizations", "appInfo", info["id"], info_locs, locale, {k: texts.get(k) for k in INFO_FIELDS})
+        # read now: adding a language to the app info adds it to the version too
+        ver_locs = get(f"/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
         loc_id = upsert("appStoreVersionLocalizations", "appStoreVersion", vid, ver_locs, locale, {k: texts.get(k) for k in VERSION_FIELDS})
         print(f"{locale}: texts written")
         for display, folder in (texts.get("screenshots") or {}).items():
