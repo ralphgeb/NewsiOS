@@ -293,7 +293,8 @@ def page_html(i, size):
 
 def main():
     out = sys.argv[1]
-    sizes = sys.argv[2].split(",") if len(sys.argv) > 2 else list(SIZES)
+    # App Store Connect only needs the 6.9" set (it scales it for every other iPhone)
+    sizes = sys.argv[2].split(",") if len(sys.argv) > 2 else ["6.9"]
     jobs = []
     for size in sizes:
         W, H = SIZES[size]
