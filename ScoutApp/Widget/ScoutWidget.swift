@@ -23,17 +23,20 @@ struct BriefingEntry: TimelineEntry {
 struct BriefingProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> BriefingEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         return BriefingEntry(date: .now, digest: .sample)
     }
 
     func snapshot(for config: BriefingConfig, in context: Context) async -> BriefingEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         return BriefingEntry(date: .now, digest: context.isPreview ? .sample : (cachedDigest(config.section.topic) ?? .sample))
     }
 
     /// The widget fetches the briefing itself, so it updates even when Scout isn't opened.
     func timeline(for config: BriefingConfig, in context: Context) async -> Timeline<BriefingEntry> {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         let topic = config.section.topic
         var digest = cachedDigest(topic)
         if let data = try? await Feed.fetchFresh(Feed.briefing), let b = Feed.decodeBriefing(data) {
@@ -52,6 +55,7 @@ struct BriefingWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Shared.widgetKind, intent: BriefingConfig.self, provider: BriefingProvider()) { entry in
             BriefingWidgetView(entry: entry)
+                .scoutLanguage()
                 // that section's page in News, from the top
                 .widgetURL(URL(string: "scout://news?section=\(entry.digest.topic.rawValue)"))
         }

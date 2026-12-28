@@ -172,7 +172,7 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     /// seconds); after half a second a short "hold on" line plays while it does. If it can't
     /// be recorded, the phone's voice reads the story instead.
     func play(story s: Story) {
-        let id = "story-\(s.id)"
+        let id = "story-\(s.id)-\(AppLanguage.current.rawValue)"
         if playing == id { toggle(); return }
         stop()
         let info = NowPlaying(title: s.title, subtitle: s.outletName, artwork: s.imageURL, storyID: s.id)
@@ -182,7 +182,8 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             let index = await AudioIndex.load()
             guard let self, self.playing == id else { return }
             let url = index?.storyURL(s.id) ?? AudioIndex.base?.appending(path: "audio/story/\(s.id).mp3")
-                .appending(queryItems: [URLQueryItem(name: "wav", value: "1")])   // this build plays Gemini's WAV recordings
+                .appending(queryItems: [URLQueryItem(name: "wav", value: "1")]   // this build plays Gemini's WAV recordings
+                           + (AppLanguage.current.isArabic ? [URLQueryItem(name: "lang", value: "ar")] : []))
             let recorded = index?.storyURL(s.id) != nil
             // fetch the recording; if it takes more than a second, the hold-on line starts
             let fetch = Task { () -> URL? in
@@ -192,7 +193,7 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                 guard let (data, resp) = try? await URLSession.shared.data(for: req),
                       (resp as? HTTPURLResponse)?.statusCode == 200, data.count > 1000 else { return nil }
                 let wav = (resp as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type")?.contains("wav") == true
-                let file = FileManager.default.temporaryDirectory.appending(path: "story-\(s.id).\(wav ? "wav" : "mp3")")
+                let file = FileManager.default.temporaryDirectory.appending(path: "\(id).\(wav ? "wav" : "mp3")")
                 try? data.write(to: file, options: .atomic)
                 return file
             }
@@ -395,6 +396,14 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     /// The best English voice on the phone: Premium, then Enhanced, then the default, in the
     /// phone's own English (British in the UK).
     static func bestVoice() -> AVSpeechSynthesisVoice? {
+        // in Arabic, the phone's best Arabic voice (Saudi first)
+        if AppLanguage.current.isArabic {
+            let arabic = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("ar") }
+            func rank(_ v: AVSpeechSynthesisVoice) -> Int {
+                (v.quality == .premium ? 20 : v.quality == .enhanced ? 10 : 0) + (v.language == "ar-SA" ? 5 : 0) + (v.gender == .female ? 2 : 0)
+            }
+            return arabic.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: "ar-SA")
+        }
         let region = Locale.current.region?.identifier ?? "GB"
         let wanted = ["GB", "US", "AU", "IE"].contains(region) ? "en-\(region)" : "en-GB"
         let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
@@ -454,9 +463,19 @@ struct AudioIndex: Decodable {
     var hold: [String]? = nil
     /// Links between briefings, per section: "middle" ("Moving on to…") and "last" ("And finally…").
     var transitions: [String: [String: [File]]]? = nil
+    /// The same recordings in Arabic (a Saudi woman's voice), played when the app is in Arabic.
+    struct Arabic: Decodable {
+        var sections: [String: Section]? = nil
+        var hold: [String]? = nil
+        var transitions: [String: [String: [File]]]? = nil
+    }
+    var ar: Arabic? = nil
+
+    /// The app's language decides which recordings play (read when playing, so a switch applies at once).
+    private var arabic: Bool { AppLanguage.current.isArabic }
 
     func transitionURL(_ section: String, last: Bool) -> URL? {
-        transitions?[section]?[last ? "last" : "middle"]?.randomElement().flatMap { f in Self.base?.appending(path: String(f.path.dropFirst())) }
+        (arabic ? ar?.transitions : transitions)?[section]?[last ? "last" : "middle"]?.randomElement().flatMap { f in Self.base?.appending(path: String(f.path.dropFirst())) }
     }
 
     static var base: URL? {
@@ -464,11 +483,12 @@ struct AudioIndex: Decodable {
     }
 
     func storyURL(_ id: String) -> URL? {
-        stories?[id].flatMap { p in Self.base?.appending(path: String(p.path.dropFirst())) }
+        guard !arabic else { return nil }   // stories recorded ahead are English; the service records the Arabic on request
+        return stories?[id].flatMap { p in Self.base?.appending(path: String(p.path.dropFirst())) }
     }
 
     func holdURL() -> URL? {
-        hold?.randomElement().flatMap { p in Self.base?.appending(path: String(p.dropFirst())) }
+        (arabic ? ar?.hold : hold)?.randomElement().flatMap { p in Self.base?.appending(path: String(p.dropFirst())) }
     }
 
     static func load() async -> AudioIndex? {
@@ -478,7 +498,7 @@ struct AudioIndex: Decodable {
 
     /// A recording's full address, e.g. …/audio/Tech-chirp.mp3.
     func url(_ section: String, _ voice: String) -> URL? {
-        guard let path = sections[section]?.files[voice]?.path, let base = Self.base else { return nil }
+        guard let path = (arabic ? ar?.sections : sections)?[section]?.files[voice]?.path, let base = Self.base else { return nil }
         return base.appending(path: String(path.dropFirst()))
     }
 }
@@ -503,7 +523,7 @@ struct BriefingListen: View {
     /// The round button half over the picture's corner, for every section.
     static func style(for topic: Topic) -> Style { .bubble }
 
-    private var id: String { "brief-\(topic.rawValue)-\(brief.generated?.timeIntervalSince1970 ?? 0)-\(Self.voice)" }
+    private var id: String { "brief-\(topic.rawValue)-\(brief.generated?.timeIntervalSince1970 ?? 0)-\(Self.voice)-\(AppLanguage.current.rawValue)" }
     private let visual = ListenVisual.bars
 
     /// About how long the briefing takes to hear.
@@ -647,7 +667,7 @@ enum PlayBriefing {
         guard let topic = Topic(rawValue: section), Plus.isActive else { return }
         let briefing = Feed.cached(Feed.briefing).flatMap(Feed.decodeBriefing)
         let brief = briefing?.section(topic)
-        let id = "brief-\(section)-\(brief?.generated?.timeIntervalSince1970 ?? 0)-\(voice)"
+        let id = "brief-\(section)-\(brief?.generated?.timeIntervalSince1970 ?? 0)-\(voice)-\(AppLanguage.current.rawValue)"
         let speaker = Speaker.shared
         if speaker.playing == id { speaker.toggle(); return }
         let info = NowPlaying(title: brief?.title ?? F("%@ briefing", topic.title), subtitle: F("%@ briefing", topic.title), section: section)

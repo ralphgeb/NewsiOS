@@ -115,3 +115,12 @@ final class LanguageState: ObservableObject {
     static let shared = LanguageState()
     @Published var code: String = AppLanguage.current.rawValue
 }
+
+extension View {
+    /// The app's language for a view drawn outside the app's own window (the widgets): right to left
+    /// and Arabic dates in Arabic, and the reverse in English, whatever the phone's own language is.
+    func scoutLanguage() -> some View {
+        environment(\.layoutDirection, AppLanguage.current.direction)
+            .environment(\.locale, AppLanguage.current.locale)
+    }
+}

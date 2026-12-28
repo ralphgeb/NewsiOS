@@ -29,17 +29,20 @@ struct HeadlinesEntry: TimelineEntry {
 struct HeadlinesProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> HeadlinesEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         return .sample
     }
 
     func snapshot(for config: HeadlinesConfig, in context: Context) async -> HeadlinesEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         if context.isPreview { return .sample }
         return Self.entry(from: Feed.cached(Feed.news), section: config.section) ?? .sample
     }
 
     func timeline(for config: HeadlinesConfig, in context: Context) async -> Timeline<HeadlinesEntry> {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         let data = (try? await Feed.fetchFresh(Feed.news)) ?? Feed.cached(Feed.news)
         let entry = Self.entry(from: data, section: config.section) ?? .sample
         return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(60 * 60)))
@@ -88,6 +91,7 @@ struct HeadlinesWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Shared.headlinesKind, intent: HeadlinesConfig.self, provider: HeadlinesProvider()) { entry in
             HeadlinesView(entry: entry)
+                .scoutLanguage()
         }
         .configurationDisplayName("Headlines")
         .description("The top stories for you, or for one section. Touch and hold, then Edit Widget, to pick it.")

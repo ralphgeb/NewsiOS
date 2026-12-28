@@ -486,6 +486,9 @@ struct TopStoriesCard: View {
     var start = 1
     /// How many open with a big picture.
     var heroes = 2
+    @AppStorage(Plus.key) private var hasPlus = false
+    /// Without Scout Plus, the first six stories under the main story are open; the rest are locked.
+    static let free = 6
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -497,6 +500,7 @@ struct TopStoriesCard: View {
                     }
                     .buttonStyle(PressStyle())
                     .storyZoomSource(s.id)
+                    .locked(!hasPlus && i >= Self.free)
                 } else {
                     plain(item, number: i + start)
                 }
@@ -512,6 +516,7 @@ struct TopStoriesCard: View {
                                 }
                                 .buttonStyle(PressStyle())
                                 .storyZoomSource(s.id)
+                                .locked(!hasPlus && i + heroes >= Self.free)
                             } else {
                                 plain(item, number: i + heroes + start).background(Color.clear)
                             }

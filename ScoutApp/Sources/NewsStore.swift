@@ -138,7 +138,9 @@ final class NewsStore: ObservableObject {
         saved = saved.map { $0.shown(arabic: ar) }
         history = history.map { HistoryEntry(story: $0.story.shown(arabic: ar), opened: $0.opened) }
         if let data = Feed.cached(Feed.briefing), let b = Feed.decodeBriefing(data) { briefing = b }
-        WidgetCenter.shared.reloadTimelines(ofKind: Shared.widgetKind)
+        // every widget redrawn in the new language, and anything playing stops (it was in the old one)
+        WidgetCenter.shared.reloadAllTimelines()
+        Speaker.shared.stop()
         // a download already under way was read in the old language: fetch again once it's done
         if isLoading { refreshAgain = true } else { Task { await refresh() } }
     }

@@ -60,16 +60,19 @@ struct ListenEntry: TimelineEntry {
 struct ListenProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ListenEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         return ListenEntry(date: .now, topic: .tech, titles: [:])
     }
 
     func snapshot(for config: ListenConfig, in context: Context) async -> ListenEntry {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         return entry(config, context, Feed.cached(Feed.briefing).flatMap(Feed.decodeBriefing))
     }
 
     func timeline(for config: ListenConfig, in context: Context) async -> Timeline<ListenEntry> {
         Appearance.current = Appearance.load()
+        LanguageBundle.apply(AppLanguage.current)   // the app's language now, not when the widget process started
         var briefing = Feed.cached(Feed.briefing).flatMap(Feed.decodeBriefing)
         if let data = try? await Feed.fetchFresh(Feed.briefing), let b = Feed.decodeBriefing(data) { briefing = b }
         return Timeline(entries: [entry(config, context, briefing)], policy: .after(.now.addingTimeInterval(60 * 60)))
@@ -104,6 +107,7 @@ struct ListenWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "ScoutListen", intent: ListenConfig.self, provider: ListenProvider()) { entry in
             ListenWidgetView(entry: entry)
+                .scoutLanguage()
         }
         .configurationDisplayName("Listen")
         .description("Play a briefing without opening Scout. Use the arrows to move between Tech, Finance, World and Fashion.")
@@ -227,7 +231,7 @@ struct ListenWidgetView: View {
             }
             .frame(width: 92, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.titles[topic.rawValue] ?? "Your \(topic.title) briefing")
+                Text(entry.titles[topic.rawValue] ?? F("Your %@ briefing", L(topic.title)))
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(text).lineLimit(2)
                 Text(entry.summaries[topic.rawValue] ?? F("Briefings arrive by %@ each morning.", BriefingTime.local))
                     .font(.system(size: 11.5)).lineSpacing(1).foregroundStyle(text.opacity(0.62))
