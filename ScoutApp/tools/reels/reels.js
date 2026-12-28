@@ -25,17 +25,17 @@ const REELS = [
     hook: ['أخبار', 'العالم', '<em>بالعربية</em>'], hookSub: 'من أكبر المصادر العالمية',
     extra: 'outlets',
     caps: [[3.3, 7.4, 'أهم أخبار اليوم', 'في مكان واحد، كل صباح'], [7.4, 11.4, 'كل خبر في <em>دقيقتين</em>', 'النقاط المهمة فقط، بلغة واضحة']],
-    clips: [[3.3, 'today', 1.2], [7.4, 'story', 1.0]] },
-  { name: '02-listen', voice: 'ar-World-intro', voiceAt: 1.0,
+    clips: [[3.3, 'today', 2.2], [7.4, 'story', 3.0]] },
+  { name: '02-listen', voice: 'ar-Tech', voiceAt: 0.6,
     hook: ['زحمة', 'الطريق؟'], hookSub: 'اسمع أخبار العالم بدل ما تقرأها',
     extra: 'listen',
     caps: [[3.3, 7.4, 'بصوت <em>سعودي</em>', 'اضغط تشغيل، ودع Scout يقرأ لك'], [7.4, 11.4, 'أربعة ملخصات', 'كل صباح، جاهزة قبل دوامك']],
-    clips: [[3.3, 'briefings', 1.2], [7.4, 'world', 1.0]] },
+    clips: [[3.3, 'world', 0.8], [7.4, 'finance', 0.4]] },
   { name: '03-markets', voice: 'ar-Finance', voiceAt: 0.4,
     hook: ['وش', 'صار في', '<em>السوق؟</em>'], hookSub: 'أخبار الأسهم العالمية، بالعربية',
     extra: 'markets',
     caps: [[3.3, 7.4, 'أسهمك في الأخبار', 'من بلومبرغ ورويترز وسي إن بي سي'], [7.4, 11.4, 'كل سهم <em>بوضوح</em>', 'ماذا حدث، ولماذا يهمّك']],
-    clips: [[3.3, 'stocks', 1.2], [7.4, 'stock', 1.0]] },
+    clips: [[3.3, 'stocks', 3.4], [7.4, 'stock', 1.0]] },
 ];
 
 function frames(name) {
@@ -100,6 +100,7 @@ em{font-style:normal;color:#FF6B6B}
 #end h2{font-weight:900;font-size:132px;line-height:1.15;margin-top:60px;text-shadow:0 16px 50px rgba(0,0,0,.35)}
 #end h2 em{color:#fff;background:#E25555;padding:0 34px 10px;border-radius:34px;display:inline-block;box-shadow:0 22px 60px rgba(226,85,85,.55)}
 #end img.badge{height:150px;margin-top:70px}
+#end .cta{margin-top:60px;font-weight:900;font-size:56px;padding:26px 70px;border-radius:999px;background:#fff;color:#0d3a47;box-shadow:0 22px 60px rgba(0,0,0,.4)}
 #end .fine{margin-top:28px;font-weight:700;font-size:34px;color:rgba(255,255,255,.65)}
 </style></head><body>
 <div id="bg"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div>
@@ -111,9 +112,9 @@ ${reel.extra === 'listen' ? `<div class="bigwave" id="bigwave">${'<i></i>'.repea
 <div class="np" id="np"><div class="play"><svg width="46" height="46" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg></div>
 <div class="t"><b>ملخص العالم</b><span>يُقرأ لك الآن</span></div><div class="wave">${'<i></i>'.repeat(12)}</div></div>
 <div class="topics" id="topics"><span>التقنية</span><span>المال</span><span>العالم</span><span>الموضة</span></div>` : ''}
-${reel.extra === 'markets' ? `<div class="tick" id="tick"><div><span>إنفيديا <small>NVDA</small></span><span class="new">خبر جديد</span></div><div><span>أبل <small>AAPL</small></span><span class="new">خبر جديد</span></div><div><span>تسلا <small>TSLA</small></span><span class="new">خبر جديد</span></div></div>` : ''}
+${reel.extra === 'markets' ? `<div class="tick" id="tick"><div><span>إنفيديا <small>NVDA</small></span><span class="new">خبر جديد</span></div><div><span>غوغل <small>GOOGL</small></span><span class="new">خبر جديد</span></div><div><span>مايكروسوفت <small>MSFT</small></span><span class="new">خبر جديد</span></div></div>` : ''}
 <div id="end"><img class="icon" src="file://${ICON}"><div class="nm">Scout</div><div class="sb">أخبار العالم بالعربية، كل صباح</div>
-<h2>جرّب <em>3 أيام</em><br>مجانًا</h2>${BADGE ? `<img class="badge" src="file://${BADGE}">` : ''}<div class="fine">ثم اشتراك شهري، ألغِ متى شئت</div></div>
+<h2>جرّب <em>3 أيام</em><br>مجانًا</h2>${BADGE ? `<img class="badge" src="file://${BADGE}">` : `<div class="cta">حمّله الآن من App Store</div>`}<div class="fine">ثم اشتراك شهري، ألغِ متى شئت</div></div>
 <div id="flash"></div>
 <script>
 const R = ${JSON.stringify({ caps: reel.caps, clips: reel.clips, clipInfo, len: LEN })};
@@ -154,6 +155,7 @@ window.at = t => {
     img.style.opacity = on ? 1 : 0;
     if (!on) return;
     const f = Math.min(info.n, Math.max(1, Math.round((t - c[0] + c[2]) * 30) + 1));
+    img.style.transform = 'scale(' + (1 + .10 * p(t, c[0], next ? next[0] : ENDAT)) + ')'; img.style.transformOrigin = '50% 30%';
     const src = 'file://' + info.dir + '/' + String(f).padStart(4, '0') + '.jpg';
     if (img.getAttribute('src') !== src) { img.setAttribute('src', src); loads.push(img.decode().catch(() => {})); }
   });
