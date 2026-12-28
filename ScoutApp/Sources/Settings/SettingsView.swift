@@ -138,12 +138,21 @@ struct SettingsView: View {
             Form {
                 accountSection
                 languageSection
+                // the places you follow and your look stay on the main page; the rest is a tap away
                 Section {
-                    folder("News", "newspaper") { subpage("News") { newsSection } }
+                    RegionChips().padding(.vertical, 6)
+                } header: {
+                    Text("Your places")
+                }
+                .listRowBackground(Theme.card)
+                looksSection
+                Section {
+                    folder("Topics", "newspaper") { TopicsPage() }
                     folder("Today", "sun.max") { subpage("Today") { todaySection } }
                     folder("Listening", "headphones") { subpage("Listening") { playAllSection } }
                     folder("Notifications", "bell") { subpage("Notifications") { notificationsSection } }
-                    folder("Appearance", "paintbrush") { subpage("Appearance") { appearanceSection; iconSection } }
+                    folder("Colours and type", "paintbrush") { subpage("Colours and type") { appearanceSection } }
+                    folder("App icon", "app.badge") { subpage("App icon") { iconSection } }
                 }
                 .listRowBackground(Theme.card)
                 Section {
@@ -263,19 +272,6 @@ struct SettingsView: View {
 
     // MARK: News
 
-    private var newsSection: some View {
-        Section {
-            RegionChips()
-                .padding(.vertical, 6)
-            NavigationLink {
-                TopicsPage()
-            } label: {
-                row("Your topics", store.interests.isEmpty ? L("None yet") : "\(store.interests.count)")
-            }
-        }
-        .listRowBackground(Theme.card)
-    }
-
     /// Which briefings Play my briefings plays, in order.
     private var playAllSection: some View {
         Section {
@@ -373,7 +369,8 @@ struct SettingsView: View {
 
     // MARK: Appearance (the same as Halo's)
 
-    private var appearanceSection: some View {
+    /// On the main page: light or dark, and the looks to tap through.
+    private var looksSection: some View {
         Section {
             Picker("Mode", selection: $look.appearance.mode) {
                 ForEach(AppearanceMode.allCases) { Text(L($0.title)).tag($0) }
@@ -416,6 +413,15 @@ struct SettingsView: View {
                 .padding(.vertical, 6)
             }
 
+        } header: {
+            Text("Appearance")
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    /// Inside Colours and type: the typeface, a preview, your own colours.
+    private var appearanceSection: some View {
+        Section {
             Picker("Typeface", selection: $look.appearance.numberStyle) {
                 ForEach(NumberStyle.allCases) { s in
                     Text(L(s.title)).tag(s)
