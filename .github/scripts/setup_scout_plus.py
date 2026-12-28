@@ -5,7 +5,7 @@ Safe to run again: anything that already exists is left as it is.
 
   - a subscription group "Scout Plus" on the app com.ralphgeb.scout
   - one auto-renewing monthly subscription, com.ralphgeb.scout.plus.monthly
-  - names in English (US and UK)
+  - names in English (US and UK) and Arabic
   - on sale everywhere, at $0.99 in the US and £0.99 in the UK, and Apple's equivalent elsewhere
   - a 3-day free trial for new subscribers (an introductory offer), everywhere it's on sale
 
@@ -74,7 +74,7 @@ def main() -> int:
                                              "relationships": {"app": rel("apps", app)}})["id"]
         print("Created the subscription group")
     have = {l["attributes"]["locale"] for l in get(f"/subscriptionGroups/{group}/subscriptionGroupLocalizations")["data"]}
-    for locale in ("en-US", "en-GB"):
+    for locale in ("en-US", "en-GB", "ar-SA"):
         if locale not in have:
             post("/subscriptionGroupLocalizations", {"type": "subscriptionGroupLocalizations",
                  "attributes": {"name": "Scout Plus", "locale": locale},
@@ -92,11 +92,12 @@ def main() -> int:
     sid = sub["id"]
 
     have = {l["attributes"]["locale"] for l in get(f"/subscriptions/{sid}/subscriptionLocalizations")["data"]}
-    for locale in ("en-US", "en-GB"):
+    for locale in ("en-US", "en-GB", "ar-SA"):
         if locale not in have:
             post("/subscriptionLocalizations", {"type": "subscriptionLocalizations", "attributes": {
                 "locale": locale, "name": "Scout Plus",
-                "description": "Every story, your stocks, your colours and icons."},
+                "description": "كل خبر، وأسهمك، وألوانك وأيقوناتك." if locale == "ar-SA"
+                               else "Every story, your stocks, your colours and icons."},
                 "relationships": {"subscription": rel("subscriptions", sid)}}, ok_conflict=True)
 
     # on sale everywhere
