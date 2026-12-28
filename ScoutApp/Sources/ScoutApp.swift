@@ -182,6 +182,9 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(2))
                 open(url)
             }
+            #if DEBUG
+            AutoScroll.startIfAsked()   // simulator recordings: scroll the page like a reader
+            #endif
         }
     }
 

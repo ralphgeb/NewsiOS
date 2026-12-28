@@ -1,0 +1,108 @@
+name: Scout – Instagram reel clips (simulator)
+
+# Run by hand. Records the Arabic app scrolling on an iPhone 17 Pro simulator (a few seconds per
+# page, -scoutAutoScroll exists only in simulator builds), fetches the Saudi-voice Arabic
+# briefings from the Scout service and Apple's Arabic "Download on the App Store" badge, and keeps
+# them all as the run's artifact. ScoutApp/tools/reels/reels.js turns them into Reels.
+on:
+  workflow_dispatch:
+
+jobs:
+  clips:
+    runs-on: ${{ vars.SCOUT_RUNNER || 'xcode-27' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest released Xcode
+        run: |
+          best=""; bestv=0
+          for x in /Applications/Xcode*.app; do
+            real=$(cd "$x" 2>/dev/null && pwd -P) || continue
+            case "$real" in *[Bb]eta*|*RC*|*[Pp]review*) continue;; esac
+            out=$(DEVELOPER_DIR="$real/Contents/Developer" xcodebuild -version 2>/dev/null) || continue
+            v=$(echo "$out" | awk 'NR==1{print $2}'); b=$(echo "$out" | awk '/Build version/{print $3}')
+            [[ "$b" =~ [0-9]$ ]] || continue
+            n=$(echo "$v" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')
+            if [ "$n" -gt "$bestv" ]; then best=$real; bestv=$n; fi
+          done
+          [ -n "$best" ] && { export DEVELOPER_DIR="$best/Contents/Developer"; echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"; }
+          xcodebuild -version
+
+      - name: Build for the simulator, everything unlocked
+        working-directory: ScoutApp
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          set -o pipefail
+          xcodebuild build -project Scout.xcodeproj -scheme Scout -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            OTHER_SWIFT_FLAGS='$(inherited) -DDEMO_UNLOCKED' > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u | head -100; exit 1; }
+          tail -3 build.log
+
+      - name: Record each page scrolling, in Arabic
+        run: |
+          set +e
+          APP=$(ls -d ScoutApp/build/Build/Products/Debug-iphonesimulator/Scout.app)
+          OUT=clips; mkdir -p $OUT
+          LANG_ARGS=(-scoutLanguage ar -AppleLanguages "(ar)" -AppleLocale "ar_SA@calendar=gregorian;numbers=latn" -today.hidden tube)
+          STORY=$(curl -s https://raw.githubusercontent.com/ralphgeb/ScoutAI/main/data/briefing.json | python3 -c "
+          import json,sys
+          b=json.load(sys.stdin)
+          t=(b.get('editions') or [{}])[0].get('top_stories') or []
+          print(t[0]['story_id'] if t else '')")
+          RT=$(xcrun simctl list runtimes -j | python3 -c "
+          import json,sys
+          r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable'] and 'iPhone19' not in x['identifier']]
+          r.sort(key=lambda x:[int(p) for p in x['version'].split('.')], reverse=True)
+          print(r[0]['identifier'])")
+          UDID=$(xcrun simctl create clips com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RT")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          sleep 20
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryLevel 100 --batteryState charged --cellularBars 4 --wifiBars 3 --operatorName ""
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location com.ralphgeb.scout
+          xcrun simctl location "$UDID" set 24.7136,46.6753
+          start() { xcrun simctl terminate "$UDID" com.ralphgeb.scout 2>/dev/null; xcrun simctl launch "$UDID" com.ralphgeb.scout -onboarded YES "${LANG_ARGS[@]}" "$@"; }
+          # warm up: the news and the pictures get cached
+          start -scoutTab 0; sleep 30
+          start -scoutTab 1; sleep 15
+          start -scoutTab 2; sleep 15
+          clip() {  # clip name, then the launch arguments
+            local name=$1; shift
+            start -scoutAutoScroll YES -scoutScrollDelay 9 "$@"
+            sleep 7
+            xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/$name.mp4" & local rec=$!
+            sleep 15
+            kill -INT $rec; wait $rec
+            echo "$name: $(ls -la $OUT/$name.mp4 | awk '{print $5}') bytes"
+          }
+          clip today -scoutTab 0
+          clip briefings -scoutTab 1
+          clip world -scoutStartURL "scout://news?section=World"
+          clip finance -scoutStartURL "scout://news?section=Finance"
+          clip stocks -scoutTab 2
+          clip stock -scoutStartURL "scout://stocks/NVDA"
+          [ -n "$STORY" ] && clip story -scoutStartURL "scout://story/$STORY"
+          xcrun simctl shutdown "$UDID"
+
+      - name: The Saudi-voice briefings and Apple's Arabic App Store badge
+        run: |
+          set +e
+          cd clips
+          for n in ar-World ar-Finance ar-Tech ar-Fashion ar-World-intro ar-Finance-intro; do
+            curl -s -f -o "$n.mp3" "https://scout-stocks.ralph-gebara.workers.dev/audio/$n.mp3"; echo "$n: $?"
+          done
+          for c in black white; do
+            curl -s -f -L -o "badge-ar-$c.svg" "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/$c/ar-sa?size=250x83"; echo "badge $c: $? $(head -c 60 badge-ar-$c.svg)"
+          done
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-reel-clips
+          path: clips
