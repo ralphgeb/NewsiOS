@@ -75,6 +75,12 @@ struct OnboardingView: View {
             }
         }
         .task {
+            // TestFlight's Show the Arab welcome: asked once, wherever the phone is
+            if UserDefaults.standard.bool(forKey: "welcome.forceArab") {
+                UserDefaults.standard.removeObject(forKey: "welcome.forceArab")
+                askLanguage = true
+                return
+            }
             let store = await Storefront.current?.countryCode
             askLanguage = AppLanguage.asksOnWelcome(storefront: store)
         }

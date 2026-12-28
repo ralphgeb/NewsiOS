@@ -348,6 +348,12 @@ struct SettingsView: View {
                 .onChange(of: testAsFree) { _, _ in Task { await PlusStore.shared.refresh() } }
             Button("Hear the friendly opening again") { Intro.reset() }
             Button("Show the welcome again") { onboarded = false; dismiss() }
+            // the welcome as an English phone in the Arab world sees it, with English or Arabic to choose
+            Button("Show the Arab welcome") {
+                UserDefaults.standard.set(true, forKey: "welcome.forceArab")
+                onboarded = false
+                dismiss()
+            }
             Link("Scout numbers (halopro.xyz)", destination: URL(string: "https://halopro.xyz/scout/")!)
             row("Version", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
         } header: {
