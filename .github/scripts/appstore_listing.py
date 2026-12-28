@@ -83,7 +83,7 @@ def show():
         r = get(f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
         if r:
             a = r["attributes"]
-            print("\nReview details:", {k: (("set" if a.get(k) else None) if k in ("demoAccountPassword", "contactEmail", "contactPhone") else a.get(k)) for k in a})
+            print("\nReview details:", {k: (("set" if a.get(k) else None) if k in ("demoAccountName", "demoAccountPassword", "contactEmail", "contactPhone", "contactFirstName", "contactLastName") else a.get(k)) for k in a})
         else:
             print("\nReview details: none")
         print("Copyright:", v["attributes"].get("copyright"), " release:", v["attributes"].get("releaseType"))

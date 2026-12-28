@@ -93,6 +93,12 @@ def apply(listing):
         print(f"{locale}: texts written")
         for display, folder in (texts.get("screenshots") or {}).items():
             upload_set(loc_id, display, folder)
+    # the note for App Review (the contact and sign-in details stay as they are)
+    if listing.get("reviewNotes"):
+        r = get(f"/appStoreVersions/{vid}/appStoreReviewDetail").get("data")
+        if r:
+            call("PATCH", f"/appStoreReviewDetails/{r['id']}", {"data": {"type": "appStoreReviewDetails", "id": r["id"], "attributes": {"notes": listing["reviewNotes"]}}})
+            print("Review notes written")
     # the build
     builds = get("/builds", **{"filter[app]": app, "filter[version]": listing["build"]})["data"]
     if not builds:
