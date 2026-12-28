@@ -12,7 +12,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     static let key = "scout.language"
 
-    /// Countries where Scout opens in Arabic on first launch (the Arab League, by region code).
+    /// The Arab League's countries, by region code: where the welcome asks English or Arabic.
     static let arabicRegions: Set<String> = ["SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "JO", "LB", "SY", "PS",
                                              "EG", "LY", "TN", "DZ", "MA", "SD", "MR", "SO", "DJ", "KM"]
 
@@ -26,10 +26,24 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         return l
     }
 
+    /// First launch: Arabic when the phone is in Arabic, wherever it is; otherwise English, and in the
+    /// Arab world the welcome asks (see asksOnWelcome), so an expat in Dubai isn't put into Arabic.
     static func guess() -> AppLanguage {
-        if Locale.preferredLanguages.first?.hasPrefix("ar") == true { return .arabic }
-        if let region = Locale.current.region?.identifier, arabicRegions.contains(region) { return .arabic }
-        return .english
+        phoneIsArabic ? .arabic : .english
+    }
+
+    static var phoneIsArabic: Bool { Locale.preferredLanguages.first?.hasPrefix("ar") == true }
+
+    /// The same countries by the App Store's three-letter codes.
+    static let arabicStorefronts: Set<String> = ["SAU", "ARE", "KWT", "QAT", "BHR", "OMN", "YEM", "IRQ", "JOR", "LBN", "SYR", "PSE",
+                                                 "EGY", "LBY", "TUN", "DZA", "MAR", "SDN", "MRT", "SOM", "DJI", "COM"]
+
+    /// Whether the welcome offers English or Arabic: a phone in English, from an Arab country's App
+    /// Store (or, if that isn't known, set to an Arab country).
+    static func asksOnWelcome(storefront: String?) -> Bool {
+        if phoneIsArabic { return false }
+        if let storefront { return arabicStorefronts.contains(storefront.uppercased()) }
+        return Locale.current.region.map { arabicRegions.contains($0.identifier) } ?? false
     }
 
     static func set(_ l: AppLanguage) {

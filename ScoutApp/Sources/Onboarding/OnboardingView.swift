@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The first thing a new install shows, before any permission is asked: the logo, what Scout is,
@@ -11,6 +12,8 @@ struct OnboardingView: View {
     @State private var page = 0
     @State private var nextReady = false
     @AppStorage("today.hidden") private var hiddenCards = ""
+    /// In the Arab world, with a phone in English: English or Arabic, asked on the first page.
+    @State private var askLanguage = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,6 +27,11 @@ struct OnboardingView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(.smooth, value: page)
 
+            if page == 0 && askLanguage {
+                languageChoice
+                    .opacity(nextReady ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.6), value: nextReady)
+            } else {
             // dots on the left say there's more to swipe; the next step sits small on the right
             HStack(alignment: .center) {
                 HStack(spacing: 6) {
@@ -64,14 +72,51 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 28)
             .padding(.bottom, 18)
-            .task {
-                try? await Task.sleep(for: .seconds(4.8))
-                nextReady = true
             }
+        }
+        .task {
+            let store = await Storefront.current?.countryCode
+            askLanguage = AppLanguage.asksOnWelcome(storefront: store)
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(4.8))
+            nextReady = true
         }
         .fontDesign(.default)
         .background(Theme.background.ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: page)
+    }
+
+    /// Two buttons, each in its own language; the choice turns the whole app at once, then on to the next page.
+    private var languageChoice: some View {
+        VStack(spacing: 10) {
+            ForEach([AppLanguage.arabic, .english]) { l in
+                Button {
+                    ScoutApp.flipUIKit(l)
+                    withAnimation(.easeInOut(duration: 0.25)) { AppLanguage.set(l) }
+                    Usage.count("welcome-\(l.rawValue)")
+                    askLanguage = false
+                    page = 1
+                } label: {
+                    Text(verbatim: l.nativeName)
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
+                        .foregroundStyle(Theme.text)   // the same for both: neither is the "right" answer
+                }
+                .buttonStyle(PressStyle())
+                .disabled(!nextReady)
+            }
+            Text(verbatim: "Change it any time in Settings · يمكنك تغييرها في الإعدادات")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.top, 2)
+        }
+        .padding(.horizontal, 28)
+        .padding(.bottom, 18)
     }
 
     private func done() {
