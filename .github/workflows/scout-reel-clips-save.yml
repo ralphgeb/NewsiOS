@@ -1,0 +1,46 @@
+name: Scout – save the reel clips on the branch
+
+# Run by hand after "Scout – Instagram reel clips": takes that run's recordings and voice files,
+# shrinks the recordings to the size the Reels use (600 px wide), fetches Apple's Arabic App Store
+# badge, and commits them to ScoutApp/tools/reels/clips so the reel maker can use them anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The reel clips run to take the files from"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: scout-reel-clips
+          path: raw
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Shrink the recordings, keep the voices, fetch the badge
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          OUT=ScoutApp/tools/reels/clips; mkdir -p $OUT
+          for f in raw/*.mp4; do ffmpeg -v error -y -i "$f" -vf "fps=30,scale=600:-2" -c:v libx264 -crf 22 -preset slow -an "$OUT/$(basename $f)"; done
+          cp raw/*.mp3 $OUT/
+          for u in "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ar-sa" \
+                   "https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/ar-sa" \
+                   "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/ar-sa"; do
+            curl -s -f -L -o $OUT/badge-ar-black.svg "$u" && grep -q "<svg" $OUT/badge-ar-black.svg && { echo "badge from $u"; break; }
+            rm -f $OUT/badge-ar-black.svg; echo "no badge from $u"
+          done
+          ls -la $OUT
+      - name: Save on this branch
+        run: |
+          git config user.name "scout-screens-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ScoutApp/tools/reels/clips
+          git diff --cached --quiet || { git commit -m "Scout reels: the Arabic app recordings and Saudi-voice briefings" && git pull --rebase && git push; }
