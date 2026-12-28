@@ -577,3 +577,6 @@
 "Hide %@" = "إخفاء %@";
 "Show %@" = "إظهار %@";
 "The news server answered %d. Try again in a minute." = "ردّ خادم الأخبار بالرمز %d. حاول مجددًا بعد دقيقة.";
+"Your account" = "حسابك";
+"About Scout" = "عن Scout";
+"%@ a month" = "%@ شهريًا";

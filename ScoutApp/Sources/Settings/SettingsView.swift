@@ -126,8 +126,6 @@ struct SettingsView: View {
     @State private var notifyNote: String?
     @State private var weatherSources: URL?
     @AppStorage(Plus.key) private var hasPlus = false
-    @AppStorage(Plus.sinceKey) private var since = 0.0
-    @AppStorage(Plus.sourceKey) private var plusSource = ""
     @AppStorage(Plus.freeStyleKey) private var freeStyle = "scout"
     @AppStorage(Plus.testFreeKey) private var testAsFree = false
     @AppStorage(PlayAll.key) private var playAll = PlayAll.defaultValue
@@ -138,37 +136,21 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                profileSection
-                plusSection
+                accountSection
                 languageSection
-                newsSection
-                notificationsSection
-                appearanceSection
-                iconSection
                 Section {
-                    if !hasPlus {
-                        Button("Restore purchases") { Task { await PlusStore.shared.restore() } }
-                    }
-                    Link("Privacy policy", destination: Plus.privacyURL)
-                    Link("Terms of use", destination: Plus.termsURL)
-                    Link("Support", destination: Plus.supportURL)
+                    folder("News", "newspaper") { subpage("News") { newsSection } }
+                    folder("Today", "sun.max") { subpage("Today") { todaySection } }
+                    folder("Listening", "headphones") { subpage("Listening") { playAllSection } }
+                    folder("Notifications", "bell") { subpage("Notifications") { notificationsSection } }
+                    folder("Appearance", "paintbrush") { subpage("Appearance") { appearanceSection; iconSection } }
                 }
                 .listRowBackground(Theme.card)
-                Section("How Scout works") {
-                    explainer("Briefings", F("Every morning, by %@ your time, Scout reads about 180 news sites from the US, the UK, Europe and Asia, and AI writes a briefing for Tech, Finance, World and Fashion: what happened, why it matters and what to watch. Pull any page down to refresh.", BriefingTime.local))
-                    explainer("For you", "Today's front page: stories on your topics, ranked by how big they are (an AI score and market impact), how many outlets cover them and how recent they are, with the day's biggest stories mixed in and no more than three in a row on one topic.")
-                    explainer("Sections", "Tech, Finance, World and Fashion run newest first, with the stories on your topics and from the places you follow moved up, a mix of outlets and regions at the top, and nothing hidden.")
-                    explainer("Listening", "With Scout Plus every briefing is read aloud, and Play my briefings on Today plays them one after another. Any story can be played too: the first time anyone plays it, it's recorded in a few seconds and kept for everyone.")
-                    explainer("Stocks", "Prices for about 3,500 stocks, indices, currencies and cryptos update every 30 minutes on weekdays, 7:00 to 22:30 UK time. Stocks you follow, America's biggest companies and the stocks in the news also get charts, key numbers and a daily AI summary.")
-                    explainer("Market impact", "Which companies a story could move, up or down, and by how much: one dot is low, three is high. Tap a company for every story that names it.")
+                Section {
+                    folder("About Scout", "info.circle") { subpage("About Scout") { aboutSections } }
                 }
                 .listRowBackground(Theme.card)
-                updatesSection
                 if Plus.isTestFlight { testFlightSection }
-                Section {
-                } footer: {
-                    Text("Scout's summaries are written by AI, and it can get things wrong now and then, so please don't treat anything here as financial advice. Every story links to the original if you'd like to read more.")
-                }
             }
             .scrollContentBackground(.hidden)
             // the same gap between every section, and Scout Plus close to the top
@@ -185,7 +167,7 @@ struct SettingsView: View {
         }
         // switches show "on" in the accent, here and on the pages inside Settings
         .toggleStyle(SwitchToggleStyle(tint: Theme.accent))
-        .sheet(isPresented: $showPlus) { PlusSheet(reason: "Keep your look, and make your own colours, with Scout Plus.") }
+        .sheet(isPresented: $showPlus) { PlusSheet() }
         .overlay(alignment: .top) {
             if previewNote {
                 PreviewNote { showPlus = true; previewNote = false }
@@ -207,7 +189,9 @@ struct SettingsView: View {
     @ObservedObject private var languageState = LanguageState.shared
     private var language: String { languageState.code }
 
-    private var profileSection: some View {
+    /// Your account: name and picture, iCloud, and Scout Plus (managed inside). Without Scout Plus,
+    /// one row offers it.
+    private var accountSection: some View {
         Section {
             NavigationLink {
                 ProfileView()
@@ -215,16 +199,48 @@ struct SettingsView: View {
                 HStack(spacing: 14) {
                     ProfileAvatar(size: 52)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(profile.name.isEmpty ? L("Your profile") : profile.name)
+                        Text(profile.name.isEmpty ? L("Your account") : profile.name)
                             .font(.system(size: 17, weight: .semibold))
-                        Text(cloud.enabled && cloud.available ? L("Synced with iCloud") : L("Name, picture and iCloud sync"))
-                            .font(.system(size: 13)).foregroundStyle(Theme.secondary)
+                        Text(accountLine).font(.system(size: 13)).foregroundStyle(Theme.secondary)
                     }
                 }
                 .padding(.vertical, 4)
             }
+            if !hasPlus {
+                Button { showPlus = true } label: {
+                    HStack(spacing: 12) {
+                        ScoutLogo(animated: false).frame(width: 30, height: 30)
+                        Text("Get Scout Plus").font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
+                        Spacer()
+                        Text(verbatim: F("%@ a month", Plus.price)).font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                        Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
+                    }
+                }
+            }
         }
         .listRowBackground(Theme.card)
+    }
+
+    /// Under your name: Scout Plus and iCloud, in a few words.
+    private var accountLine: String {
+        let sync = cloud.enabled && cloud.available ? L("Synced with iCloud") : L("On this iPhone only")
+        return hasPlus ? "Scout Plus · \(sync)" : sync
+    }
+
+    /// A row that opens a page of settings, with its icon.
+    private func folder<D: View>(_ title: String, _ icon: String, @ViewBuilder _ page: @escaping () -> D) -> some View {
+        NavigationLink {
+            page()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Theme.text)
+                    .frame(width: 30, height: 30)
+                    .background(Theme.track, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(L(title))
+            }
+        }
     }
 
     private var languageSection: some View {
@@ -245,53 +261,6 @@ struct SettingsView: View {
         .listRowBackground(Theme.card)
     }
 
-    // MARK: Scout Plus
-
-    private var plusSection: some View {
-        Section {
-            if hasPlus {
-                HStack {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.accent)
-                    Text("Scout Plus")
-                    Spacer()
-                    Text(L(sinceText)).foregroundStyle(Theme.secondary)
-                }
-                if plusSource == "store" {
-                    Button("Manage subscription") {
-                        Task {
-                            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                                try? await AppStore.showManageSubscriptions(in: scene)
-                            }
-                        }
-                    }
-                }
-            } else {
-                Button { showPlus = true } label: {
-                    HStack(spacing: 12) {
-                        ScoutLogo(animated: false).frame(width: 34, height: 34)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Get Scout Plus").font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
-                            Text("Listen, every story, your stocks and colours · \(Plus.price) a month")
-                                .font(.system(size: 13)).foregroundStyle(Theme.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-        } footer: {
-            if hasPlus {
-                Text("Through the App Store.")
-            }
-        }
-        .listRowBackground(Theme.card)
-    }
-
-    private var sinceText: String {
-        since > 0 ? F("Since %@", Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale))) : L("Active")
-    }
-
     // MARK: News
 
     private var newsSection: some View {
@@ -303,23 +272,6 @@ struct SettingsView: View {
             } label: {
                 row("Your topics", store.interests.isEmpty ? L("None yet") : "\(store.interests.count)")
             }
-            NavigationLink {
-                subpage("What to play") { playAllSection }
-            } label: {
-                row("What to play in your briefings", F("%d of 4", PlayAll.sections(playAll).count))
-            }
-            NavigationLink {
-                subpage("Today") { todaySection }
-            } label: {
-                row("What to see on Today", "")
-            }
-            Picker("Notification briefing", selection: $store.topic) {
-                ForEach(Topic.allCases) { Text($0.title).tag($0) }
-            }
-        } header: {
-            Text("News")
-        } footer: {
-            Text("World and Finance lean towards the places you pick; Tech, Finance, World and Fashion lean towards your topics.")
         }
         .listRowBackground(Theme.card)
     }
@@ -339,13 +291,34 @@ struct SettingsView: View {
             }
         } header: {
             Text("Play my briefings")
-        } footer: {
-            Text("The briefings Play my briefings on Today plays, one after another, in this order.")
         }
         .listRowBackground(Theme.card)
     }
 
-    /// When the news last came in, and a way to fetch it now: at the bottom, out of the way.
+    /// About Scout: how it works, when the news last came in, the links, and the AI note.
+    @ViewBuilder private var aboutSections: some View {
+        Section("How Scout works") {
+            explainer("Briefings", F("Every morning, by %@ your time, Scout reads about 180 news sites from the US, the UK, Europe and Asia, and AI writes a briefing for Tech, Finance, World and Fashion: what happened, why it matters and what to watch. Pull any page down to refresh.", BriefingTime.local))
+            explainer("For you", "Today's front page: stories on your topics, ranked by how big they are (an AI score and market impact), how many outlets cover them and how recent they are, with the day's biggest stories mixed in and no more than three in a row on one topic.")
+            explainer("Sections", "Tech, Finance, World and Fashion run newest first, with the stories on your topics and from the places you follow moved up, a mix of outlets and regions at the top, and nothing hidden.")
+            explainer("Listening", "With Scout Plus every briefing is read aloud, and Play my briefings on Today plays them one after another. Any story can be played too: the first time anyone plays it, it's recorded in a few seconds and kept for everyone.")
+            explainer("Stocks", "Prices for about 3,500 stocks, indices, currencies and cryptos update every 30 minutes on weekdays, 7:00 to 22:30 UK time. Stocks you follow, America's biggest companies and the stocks in the news also get charts, key numbers and a daily AI summary.")
+            explainer("Market impact", "Which companies a story could move, up or down, and by how much: one dot is low, three is high. Tap a company for every story that names it.")
+        }
+        .listRowBackground(Theme.card)
+        updatesSection
+        Section {
+            Link("Privacy policy", destination: Plus.privacyURL)
+            Link("Terms of use", destination: Plus.termsURL)
+            Link("Support", destination: Plus.supportURL)
+            row("Version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+        } footer: {
+            Text("Scout's summaries are written by AI, and it can get things wrong now and then, so please don't treat anything here as financial advice. Every story links to the original if you'd like to read more.")
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    /// When the news last came in, and a way to fetch it now.
     private var updatesSection: some View {
         Section {
             Button {
@@ -383,8 +356,6 @@ struct SettingsView: View {
             row("Version", "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
         } header: {
             Text("TestFlight")
-        } footer: {
-            Text(testAsFree ? "Scout Plus is off on this phone so you can try the free version; switch it off to get your subscription back." : "Only in TestFlight builds. Test as a free user turns Scout Plus off on this phone without cancelling the sandbox subscription.")
         }
         .listRowBackground(Theme.card)
     }
@@ -487,10 +458,6 @@ struct SettingsView: View {
 
             Button("Reset to original colors", role: .destructive) { look.reset() }
                 .foregroundStyle(.red)
-        } header: {
-            Text("Appearance")
-        } footer: {
-            if !hasPlus { Text("Your look is free. Try the others for a minute; Scout Plus keeps them.") }
         }
         .listRowBackground(Theme.card)
     }
@@ -588,10 +555,6 @@ struct SettingsView: View {
                 }
             }
             .task { weatherSources = try? await WeatherService.shared.attribution.legalPageURL }
-        } header: {
-            Text("On Today")
-        } footer: {
-            Text("Switch off the cards you don't want on Today.")
         }
         .listRowBackground(Theme.card)
     }
@@ -625,8 +588,9 @@ struct SettingsView: View {
             if let notifyNote {
                 Text(L(notifyNote)).font(.footnote).foregroundStyle(Theme.accent)
             }
-        } header: {
-            Text("Notifications")
+            Picker("Notification briefing", selection: $store.topic) {
+                ForEach(Topic.allCases) { Text($0.title).tag($0) }
+            }
         }
         .listRowBackground(Theme.card)
     }

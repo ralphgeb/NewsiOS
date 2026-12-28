@@ -1,4 +1,5 @@
 import PhotosUI
+import StoreKit
 import SwiftUI
 
 /// The round picture (or initials) used for your profile.
@@ -26,8 +27,12 @@ struct ProfileAvatar: View {
     }
 }
 
-/// Settings › your profile: name, picture, and iCloud sync of everything else.
+/// Settings › your account: name, picture, Scout Plus, iCloud sync of everything else, and deleting it all.
 struct ProfileView: View {
+    @AppStorage(Plus.key) private var hasPlus = false
+    @AppStorage(Plus.sinceKey) private var since = 0.0
+    @AppStorage(Plus.sourceKey) private var plusSource = ""
+    @State private var showPlus = false
     @ObservedObject private var profile = Profile.shared
     @ObservedObject private var cloud = CloudSync.shared
     @State private var pick: PhotosPickerItem?
@@ -49,6 +54,42 @@ struct ProfileView: View {
         ("square.grid.2x2", "Topics, places and stocks"),
         ("paintpalette", "Look, language and every setting"),
     ]
+
+    /// Scout Plus: what you have and how to manage it, or how to get it.
+    private var plusSection: some View {
+        Section {
+            if hasPlus {
+                HStack {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.accent)
+                    Text("Scout Plus")
+                    Spacer()
+                    Text(verbatim: since > 0 ? F("Since %@", Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale))) : L("Active"))
+                        .foregroundStyle(Theme.secondary)
+                }
+                if plusSource == "store" {
+                    Button("Manage subscription") {
+                        Task {
+                            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                                try? await AppStore.showManageSubscriptions(in: scene)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Button { showPlus = true } label: {
+                    HStack {
+                        Text("Get Scout Plus").foregroundStyle(Theme.text)
+                        Spacer()
+                        Text(verbatim: F("%@ a month", Plus.price)).foregroundStyle(Theme.secondary)
+                    }
+                }
+                Button("Restore purchases") { Task { await PlusStore.shared.restore() } }
+            }
+        } header: {
+            Text("Scout Plus")
+        }
+        .listRowBackground(Theme.card)
+    }
 
     var body: some View {
         Form {
@@ -86,6 +127,8 @@ struct ProfileView: View {
                 .padding(.vertical, 14)
             }
             .listRowBackground(Theme.card)
+
+            plusSection
 
             Section {
                 Toggle(isOn: $cloud.enabled) {
@@ -135,8 +178,6 @@ struct ProfileView: View {
                 }
             } header: {
                 Text("What travels with you")
-            } footer: {
-                Text("Kept in your own iCloud account, on every iPhone you sign in to. Nothing is stored on Scout's servers.")
             }
             .listRowBackground(Theme.card)
 
@@ -159,7 +200,8 @@ struct ProfileView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(Text("Profile"))
+        .navigationTitle(Text("Your account"))
+        .sheet(isPresented: $showPlus) { PlusSheet() }
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: pick) { _, item in
             guard let item else { return }
