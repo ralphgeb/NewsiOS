@@ -222,6 +222,9 @@ struct RootView: View {
                 .onReceive(NotificationCenter.default.publisher(for: UIScreen.modeDidChangeNotification)) { _ in DuoOrientation.refresh() }
                 .onReceive(NotificationCenter.default.publisher(for: UIScene.didActivateNotification)) { _ in DuoOrientation.refresh() }
         }
+        // the camera and the status column are on the right in every language: the frame never
+        // mirrors (DuoRoot gives the pages and the rail the app's own direction back)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     /// The phone layout: the four tabs along the bottom.

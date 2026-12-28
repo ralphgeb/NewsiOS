@@ -229,8 +229,9 @@ final class NewsStore: ObservableObject {
             if let s = byId[saved[i].id], s != saved[i] { saved[i] = s; changed = true }
         }
         if changed { persistSaved() }
-        // History shows the stories in the app's language too
-        let h = history.map { HistoryEntry(story: $0.story.shown(arabic: ar), opened: $0.opened) }
+        // History shows the stories in the app's language too, from the latest copy while the story
+        // is still in the news (an older copy may have been kept before it was translated)
+        let h = history.map { HistoryEntry(story: byId[$0.story.id] ?? $0.story.shown(arabic: ar), opened: $0.opened) }
         if h.map(\.story) != history.map(\.story) { history = h }
     }
 

@@ -97,6 +97,9 @@ struct DuoRoot: View {
     let inner: Bool
     @ObservedObject private var speaker = Speaker.shared
     @ObservedObject private var bar = TabBarState.shared
+    /// Redraws the pages in the new direction the moment the language changes.
+    @ObservedObject private var language = LanguageState.shared
+    private var direction: LayoutDirection { language.code == AppLanguage.arabic.rawValue ? .rightToLeft : .leftToRight }
 
     var body: some View {
         let inColumn = statusColumn > 40
@@ -117,6 +120,7 @@ struct DuoRoot: View {
         }
         .overlay(alignment: .bottomTrailing) {
             DuoRail(selection: $tab, player: inner)
+                .environment(\.layoutDirection, direction)
                 .padding(.bottom, 10)
                 .frame(width: column)
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -127,6 +131,7 @@ struct DuoRoot: View {
 
     private func page<V: View>(_ index: Int, _ size: CGSize, @ViewBuilder _ view: () -> V) -> some View {
         view()
+            .environment(\.layoutDirection, direction)
             .storyTab(index)
             // folded: the floating player over the bottom of the page, as on the phone
             .safeAreaInset(edge: .bottom) {
