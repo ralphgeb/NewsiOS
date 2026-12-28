@@ -289,7 +289,7 @@ struct SettingsView: View {
     }
 
     private var sinceText: String {
-        since > 0 ? "Since \(Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale)))" : "Active"
+        since > 0 ? F("Since %@", Date(timeIntervalSince1970: since).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale))) : L("Active")
     }
 
     // MARK: News

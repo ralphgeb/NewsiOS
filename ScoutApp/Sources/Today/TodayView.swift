@@ -162,7 +162,7 @@ struct TodayView: View {
             }
             .overlay(alignment: .topLeading) {
                 if editing {
-                    CornerButton(symbol: "minus", label: "Hide \(card.title)") { hide(card) }
+                    CornerButton(symbol: "minus", label: F("Hide %@", L(card.title))) { hide(card) }
                         .offset(x: -8, y: -8)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -249,7 +249,7 @@ struct TodayView: View {
                     .allowsHitTesting(false)
                     .opacity(0.38)
                     .overlay(alignment: .topLeading) {
-                        CornerButton(symbol: "plus", label: "Show \(card.title)") {
+                        CornerButton(symbol: "plus", label: F("Show %@", L(card.title))) {
                             if card == .weather || card == .tube {
                                 var h = hidden
                                 h.remove(.weather); h.remove(.tube)
@@ -295,7 +295,7 @@ struct TodayView: View {
             }
         case .movers: MoversCard(title: page.moversTitle, movers: page.movers)
         case .brief: InBriefCard(items: page.brief, sequence: seq)
-        case .more: MoreCard(title: store.interests.isEmpty ? "More in \(store.topic.title)" : "More for you", stories: page.more, sequence: seq)
+        case .more: MoreCard(title: store.interests.isEmpty ? F("More in %@", L(store.topic.title)) : L("More for you"), stories: page.more, sequence: seq)
         }
     }
 

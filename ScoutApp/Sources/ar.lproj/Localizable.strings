@@ -572,3 +572,8 @@
 "Look, language and every setting" = "المظهر واللغة وكل الإعدادات";
 "What travels with you" = "ما ينتقل معك";
 "Kept in your own iCloud account, on every iPhone you sign in to. Nothing is stored on Scout's servers." = "يُحفظ في حساب iCloud الخاص بك، على كل iPhone تسجّل الدخول إليه. لا يُخزَّن شيء على خوادم Scout.";
+"Since %@" = "منذ %@";
+"More in %@" = "المزيد في %@";
+"Hide %@" = "إخفاء %@";
+"Show %@" = "إظهار %@";
+"The news server answered %d. Try again in a minute." = "ردّ خادم الأخبار بالرمز %d. حاول مجددًا بعد دقيقة.";

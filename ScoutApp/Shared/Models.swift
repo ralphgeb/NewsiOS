@@ -33,6 +33,7 @@ struct Story: Codable, Identifiable, Hashable {
     /// The English the Arabic replaced, so a story saved to History or Saved keeps both languages.
     private var english: [String: String]?
     private var englishPoints: [String]?
+    private var englishReasons: [String?]?
     /// Which language the text fields hold now (part of ==, so a switch always redraws the story).
     private(set) var showsArabic = false
 
@@ -87,8 +88,10 @@ struct Story: Codable, Identifiable, Hashable {
             summary = english?["summary"] ?? summary
             marketTake = english?["marketTake"] ?? marketTake
             keyPoints = englishPoints ?? keyPoints
+            stocks = englishStocks
             english = nil
             englishPoints = nil
+            englishReasons = nil
             showsArabic = false
         }
     }
@@ -102,6 +105,19 @@ struct Story: Codable, Identifiable, Hashable {
         summary = ar("summary") ?? summary
         marketTake = ar("market_take") ?? marketTake
         keyPoints = keyPoints.map { pts in pts.indices.map { ar("key_points.\($0)") ?? pts[$0] } }
+        // why each company could move (the stock pages' "What's driving it")
+        englishReasons = stocks?.map(\.reason)
+        stocks = stocks.map { list in list.enumerated().map { i, k in
+            var k = k
+            k.reason = ar("stocks.\(i).reason") ?? k.reason
+            return k
+        } }
+    }
+
+    /// The stock mentions with their English reasons, whatever language is showing.
+    private var englishStocks: [StockImpact]? {
+        guard let englishReasons, let stocks, englishReasons.count == stocks.count else { return stocks }
+        return zip(stocks, englishReasons).map { k, r in var k = k; k.reason = r; return k }
     }
 
     func encode(to encoder: Encoder) throws {
@@ -123,7 +139,7 @@ struct Story: Codable, Identifiable, Hashable {
         try c.encodeIfPresent(overallImpact, forKey: .overallImpact)
         try c.encodeIfPresent(importance, forKey: .importance)
         try c.encodeIfPresent(english?["marketTake"] ?? marketTake, forKey: .marketTake)
-        try c.encodeIfPresent(stocks, forKey: .stocks)
+        try c.encodeIfPresent(englishStocks, forKey: .stocks)
         try c.encodeIfPresent(sources, forKey: .sources)
         try c.encodeIfPresent(firstSeen, forKey: .firstSeen)
         try c.encodeIfPresent(firstPublished, forKey: .firstPublished)

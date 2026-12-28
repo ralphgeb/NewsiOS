@@ -110,8 +110,8 @@ enum FeedError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .status(404): return "The news files weren't found. Check the ScoutAI repository is public and has run its first update."
-        case .status(let code): return "The news server answered \(code). Try again in a minute."
+        case .status(404): return L("The news files weren't found. Check the ScoutAI repository is public and has run its first update.")
+        case .status(let code): return F("The news server answered %d. Try again in a minute.", code)
         }
     }
 }
