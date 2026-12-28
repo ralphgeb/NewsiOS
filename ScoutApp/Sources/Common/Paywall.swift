@@ -94,6 +94,11 @@ final class PlusStore: ObservableObject {
     /// Whether to offer the free trial: set up in App Store Connect as a free introductory offer,
     /// and this account hasn't had it yet.
     func checkTrial() async {
+        #if DEBUG
+        // simulator builds only: -scoutTrialDays 3 shows the trial screens without the App Store
+        let preview = UserDefaults.standard.integer(forKey: "scoutTrialDays")
+        if preview > 0 { trialDays = preview; return }
+        #endif
         guard let sub = product?.subscription, let offer = sub.introductoryOffer, offer.paymentMode == .freeTrial,
               await sub.isEligibleForIntroOffer else { trialDays = nil; return }
         let n = offer.period.value * offer.periodCount
@@ -257,7 +262,7 @@ struct PlusSheet: View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
                 Text("Scout Plus").font(Theme.title(22, weight: .semibold)).tracking(Theme.tracking(-0.3)).foregroundStyle(Theme.text)
-                Text(reason ?? "Every story, every briefing, every region.")
+                Text(verbatim: L(reason ?? "Every story, every briefing, every region."))
                     .font(.system(size: 14)).foregroundStyle(Theme.secondary)
                     .multilineTextAlignment(.center)
             }
