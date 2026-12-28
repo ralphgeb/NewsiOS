@@ -130,6 +130,7 @@ struct SettingsView: View {
     @AppStorage(Plus.testFreeKey) private var testAsFree = false
     @AppStorage(PlayAll.key) private var playAll = PlayAll.defaultValue
     @State private var showPlus = false
+    @ObservedObject private var plusStore = PlusStore.shared
     @State private var previewNote = false
     @State private var currentIcon: String?
 
@@ -221,7 +222,8 @@ struct SettingsView: View {
                         ScoutLogo(animated: false).frame(width: 30, height: 30)
                         Text("Get Scout Plus").font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text)
                         Spacer()
-                        Text(verbatim: F("%@ a month", Plus.price)).font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                        Text(verbatim: plusStore.trialDays.map { F("%d days free", $0) } ?? F("%@ a month", plusStore.price))
+                            .font(.system(size: 14)).foregroundStyle(plusStore.trialDays == nil ? Theme.secondary : Theme.accent)
                         Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.tertiary)
                     }
                 }

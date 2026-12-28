@@ -584,3 +584,6 @@
 "Colours and type" = "الألوان والخط";
 "Topics" = "المواضيع";
 "Show the Arab welcome" = "عرض الترحيب العربي";
+"Try %d days free" = "جرّب %d أيام مجانًا";
+"%d days free" = "%d أيام مجانًا";
+"%d days free, then %@ a month, renewing automatically until you cancel. Cancel before the trial ends in Settings › your name › Subscriptions and you won't be charged." = "%d أيام مجانًا، ثم %@ شهريًا، يتجدد تلقائيًا حتى تلغيه. ألغِ قبل انتهاء الفترة المجانية من الإعدادات › اسمك › الاشتراكات ولن يُخصم منك شيء.";

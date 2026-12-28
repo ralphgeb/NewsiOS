@@ -33,6 +33,7 @@ struct ProfileView: View {
     @AppStorage(Plus.sinceKey) private var since = 0.0
     @AppStorage(Plus.sourceKey) private var plusSource = ""
     @State private var showPlus = false
+    @ObservedObject private var plusStore = PlusStore.shared
     @ObservedObject private var profile = Profile.shared
     @ObservedObject private var cloud = CloudSync.shared
     @State private var pick: PhotosPickerItem?
@@ -80,7 +81,8 @@ struct ProfileView: View {
                     HStack {
                         Text("Get Scout Plus").foregroundStyle(Theme.text)
                         Spacer()
-                        Text(verbatim: F("%@ a month", Plus.price)).foregroundStyle(Theme.secondary)
+                        Text(verbatim: plusStore.trialDays.map { F("%d days free", $0) } ?? F("%@ a month", plusStore.price))
+                            .foregroundStyle(plusStore.trialDays == nil ? Theme.secondary : Theme.accent)
                     }
                 }
                 Button("Restore purchases") { Task { await PlusStore.shared.restore() } }

@@ -58,6 +58,9 @@ final class PlusStore: ObservableObject {
     static let productID = "com.ralphgeb.scout.plus.monthly"
 
     @Published private(set) var product: Product?
+    /// The free trial's length in days, when this Apple account can still have it (Apple gives
+    /// each account one introductory offer); nil once it's been used, or before the App Store answers.
+    @Published private(set) var trialDays: Int?
     private var updates: Task<Void, Never>?
 
     private init() {
@@ -85,6 +88,20 @@ final class PlusStore: ObservableObject {
 
     func load() async {
         product = try? await Product.products(for: [Self.productID]).first
+        await checkTrial()
+    }
+
+    /// Whether to offer the free trial: set up in App Store Connect as a free introductory offer,
+    /// and this account hasn't had it yet.
+    func checkTrial() async {
+        guard let sub = product?.subscription, let offer = sub.introductoryOffer, offer.paymentMode == .freeTrial,
+              await sub.isEligibleForIntroOffer else { trialDays = nil; return }
+        let n = offer.period.value * offer.periodCount
+        switch offer.period.unit {
+        case .day: trialDays = n
+        case .week: trialDays = n * 7
+        default: trialDays = nil   // a month or more: not what Scout offers, so say nothing rather than guess
+        }
     }
 
     /// Plus is on while an App Store subscription is active.
@@ -93,6 +110,7 @@ final class PlusStore: ObservableObject {
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil { active = true }
         }
+        await checkTrial()   // a trial taken (or a subscription bought) ends the offer
         let d = UserDefaults.standard
         if Plus.isTestFlight, d.bool(forKey: Plus.testFreeKey) { active = false }
         if Plus.demoUnlocked { active = true }
@@ -257,7 +275,11 @@ struct PlusSheet: View {
                             if step == .paying {
                                 ProgressView().tint(Theme.background)
                             } else {
-                                Text("Subscribe · \(plus.price) a month")
+                                if let days = plus.trialDays {
+                                    Text(verbatim: F("Try %d days free", days))
+                                } else {
+                                    Text("Subscribe · \(plus.price) a month")
+                                }
                             }
                         }
                             .font(.system(size: 16, weight: .semibold))
@@ -273,7 +295,13 @@ struct PlusSheet: View {
                             .multilineTextAlignment(.center)
                     }
                     // what Apple asks every subscription screen to say
-                    Text("\(plus.price) a month, renews automatically until you cancel. Cancel any time in Settings › your name › Subscriptions.")
+                    Group {
+                        if let days = plus.trialDays {
+                            Text(verbatim: F("%d days free, then %@ a month, renewing automatically until you cancel. Cancel before the trial ends in Settings › your name › Subscriptions and you won't be charged.", days, plus.price))
+                        } else {
+                            Text("\(plus.price) a month, renews automatically until you cancel. Cancel any time in Settings › your name › Subscriptions.")
+                        }
+                    }
                         .font(.system(size: 11)).foregroundStyle(Theme.tertiary)
                         .multilineTextAlignment(.center)
                     HStack(spacing: 14) {

@@ -7,6 +7,7 @@ Safe to run again: anything that already exists is left as it is.
   - one auto-renewing monthly subscription, com.ralphgeb.scout.plus.monthly
   - names in English (US and UK)
   - on sale everywhere, at $0.99 in the US and £0.99 in the UK, and Apple's equivalent elsewhere
+  - a 3-day free trial for new subscribers (an introductory offer), everywhere it's on sale
 
 Apple also needs the Paid Applications Agreement signed (App Store Connect > Business) before
 any purchase works, even in the sandbox; this script can't do that part.
@@ -139,6 +140,24 @@ def main() -> int:
             set_price(t, eq["id"])
             done += 1
     print(f"Prices: USA and GBR at {PRICE}, plus {done} other territories")
+
+    # the 3-day free trial: Apple charges nothing for 3 days, then the monthly price, once per Apple account
+    offers = get(f"/subscriptions/{sid}/introductoryOffers", limit=200, include="territory")["data"]
+    trial = {o["relationships"]["territory"]["data"]["id"] for o in offers
+             if o["attributes"].get("offerMode") == "FREE_TRIAL" and o.get("relationships", {}).get("territory", {}).get("data")}
+    other = [o for o in offers if o["attributes"].get("offerMode") != "FREE_TRIAL" or o["attributes"].get("duration") != "THREE_DAYS"]
+    if other:
+        print(f"::warning::{len(other)} other introductory offers exist; left as they are")
+    added = 0
+    for t in territories:
+        if t in trial:
+            continue
+        if post("/subscriptionIntroductoryOffers", {"type": "subscriptionIntroductoryOffers",
+                "attributes": {"duration": "THREE_DAYS", "offerMode": "FREE_TRIAL", "numberOfPeriods": 1},
+                "relationships": {"subscription": rel("subscriptions", sid), "territory": rel("territories", t)}},
+                ok_conflict=True):
+            added += 1
+    print(f"Free trial: 3 days in {len(trial) + added} territories ({added} added now)")
 
     state = get(f"/subscriptions/{sid}")["data"]["attributes"].get("state")
     print(f"::notice::Scout Plus Monthly ({PRODUCT_ID}) is set up; its state is {state}. "
