@@ -78,6 +78,15 @@ def show():
             for s in get(f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]:
                 n = len(get(f"/appScreenshotSets/{s['id']}/appScreenshots")["data"])
                 print(f"  screenshots {s['attributes']['screenshotDisplayType']}: {n}")
+    if vers:
+        v = vers[0]
+        r = get(f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
+        if r:
+            a = r["attributes"]
+            print("\nReview details:", {k: (("set" if a.get(k) else None) if k in ("demoAccountPassword", "contactEmail", "contactPhone") else a.get(k)) for k in a})
+        else:
+            print("\nReview details: none")
+        print("Copyright:", v["attributes"].get("copyright"), " release:", v["attributes"].get("releaseType"))
     builds = get("/builds", **{"filter[app]": app, "sort": "-uploadedDate", "limit": 5})["data"]
     print("\nLatest builds:", [(b["attributes"]["version"], b["attributes"].get("processingState")) for b in builds])
 
