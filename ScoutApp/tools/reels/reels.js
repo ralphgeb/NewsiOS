@@ -117,7 +117,7 @@ em{font-style:normal;color:#FF6B6B}
 #end .icon{width:250px;height:250px;border-radius:56px;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.2)}
 #end .nm{font-family:Inter,sans-serif;font-weight:800;font-size:80px;margin-top:28px;letter-spacing:-1px}
 #end .sb{font-weight:800;font-size:48px;color:rgba(255,255,255,.88)}
-#end h2{font-weight:900;font-size:128px;line-height:1.15;margin-top:56px;text-shadow:0 16px 50px rgba(0,0,0,.35)}
+#end h2{font-weight:900;font-size:150px;line-height:1.15;margin-top:56px;text-shadow:0 16px 50px rgba(0,0,0,.35)}
 #end h2 em{color:#fff;background:#E25555;padding:0 34px 10px;border-radius:34px;display:inline-block;box-shadow:0 22px 60px rgba(226,85,85,.55)}
 #end .badge{height:170px;margin-top:64px}
 #end .fine{margin-top:26px;font-weight:700;font-size:34px;color:rgba(255,255,255,.68)}
@@ -129,7 +129,7 @@ ${r.caps.map((c, i) => `<div class="cap" id="cap${i}"><h1>${c[0]}</h1><p>${c[1]}
 ${r.extra === 'topics' ? `<div class="topics" id="topics"><span>التقنية</span><span>المال</span><span>العالم</span><span>الموضة</span></div>` : ''}
 ${r.extra === 'tick' ? `<div class="tick" id="tick"><div><span>إنفيديا <small>NVDA</small></span><span class="new">خبر جديد</span></div><div><span>غوغل <small>GOOGL</small></span><span class="new">خبر جديد</span></div><div><span>أبل <small>AAPL</small></span><span class="new">خبر جديد</span></div></div>` : ''}
 <div id="end"><img class="icon" src="file://${ICON}"><div class="nm">Scout</div><div class="sb">أخبار العالم بالعربية، كل صباح</div>
-<h2>جرّب <em>3 أيام</em><br>مجانًا</h2><img class="badge" src="file://${BADGE}"><div class="fine">ثم اشتراك شهري، ألغِ متى شئت</div></div>
+<h2>جرّب <em>مجانًا</em></h2><img class="badge" src="file://${BADGE}"><div class="fine">3 أيام مجانًا، ثم اشتراك شهري. ألغِ متى شئت</div></div>
 <div id="flash"></div>
 <script>
 const R = ${JSON.stringify({ open: r.open, clips: r.clips, clipInfo })};
