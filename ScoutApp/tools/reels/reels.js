@@ -56,7 +56,7 @@ function opening(r) {
   if (r.open === 'flip') return `<div id="hook" class="small"><div class="w">${r.hook}</div><div class="pill" id="pill">${r.pill}</div></div>
 <div id="grid">${OUTLETS.map(o => `<div class="card"><div class="face en ${o[2]}">${o[0]}</div><div class="face ar">${o[1]}</div></div>`).join('')}</div>`;
   if (r.open === 'names') return `<div id="hook" class="small"><div class="w">${r.hook}</div><div class="pill" id="pill">${r.pill}</div></div>
-<div id="names">${OUTLETS.map(o => `<div class="nm ${o[2]}">${o[0]}</div>`).join('')}</div>`;
+<div id="names">${OUTLETS.map(o => `<div class="nm"><span class="en ${o[2]}">${o[0]}</span><span class="ar">${o[1]}</span></div>`).join('')}</div>`;
   return `<div id="hook">${r.words.map(w => `<div class="w">${w}</div>`).join('')}<div id="hooksub">${r.sub}</div></div>
 <div class="bigwave" id="bigwave">${'<i></i>'.repeat(28)}</div>`;
 }
@@ -89,7 +89,10 @@ em{font-style:normal;color:#FF6B6B}
 .sans{font-family:Inter,'Liberation Sans',sans-serif;font-weight:900;letter-spacing:-.5px}
 .serif{font-family:'Liberation Serif','DejaVu Serif',serif;font-weight:700}
 #names{position:absolute;left:60px;right:60px;top:830px;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:34px 56px;direction:ltr}
-#names .nm{font-size:62px;color:#fff;white-space:nowrap;line-height:1.1}
+#names{perspective:1400px}
+#names .nm{display:inline-grid;font-size:62px;color:#fff;white-space:nowrap;line-height:1.25;transform-style:preserve-3d}
+#names .nm span{grid-area:1/1;text-align:center;backface-visibility:hidden}
+#names .nm .ar{font-family:Cairo,sans-serif;font-weight:900;font-size:64px;direction:rtl;transform:rotateX(180deg);color:#fff}
 .cap{position:absolute;left:50px;right:50px;top:200px;text-align:center}
 .cap h1{font-weight:900;font-size:110px;line-height:1.2;text-shadow:0 14px 40px rgba(0,0,0,.3)}
 .cap p{font-weight:800;font-size:48px;margin-top:14px;color:rgba(255,255,255,.9)}
@@ -97,7 +100,8 @@ em{font-style:normal;color:#FF6B6B}
   box-shadow:0 0 0 3px #4a4d52,0 0 0 5px #1b1c1f,0 60px 140px rgba(0,0,0,.6)}
 .screen{position:relative;width:608px;height:1322px;border-radius:84px;overflow:hidden;background:#fff}
 .screen img{position:absolute;left:0;top:0;width:100%;height:auto}
-.island{position:absolute;top:17px;left:50%;width:190px;height:56px;margin-left:-95px;border-radius:30px;background:#000;z-index:3}
+/* drawn exactly over the island in the screen recordings (which shows the red recording dot) */
+.island{position:absolute;top:20px;left:190px;width:218px;height:58px;border-radius:29px;background:#000;z-index:3}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .bigwave{position:absolute;left:0;right:0;top:1130px;display:flex;justify-content:center;align-items:center;gap:13px;height:440px}
 .bigwave i{display:block;width:20px;border-radius:10px;background:linear-gradient(#fff,#9fe3f5)}
@@ -163,11 +167,14 @@ window.at = t => {
     });
   }
   if (R.open === 'names') {
+    // in English one by one, then a quick flip of each into Arabic just before بالعربية lands
     all('#names .nm').forEach((n, i) => {
-      const a = eo(p(t, .5 + i * .14, .9 + i * .14));
-      const glow = t > 2.85 ? .25 * Math.exp(-(t - 2.85) / .4) : 0;
-      n.style.opacity = a * (1 - gone) * (t > 2.85 ? .75 : 1);
-      n.style.transform = 'translateY(' + ((1 - a) * 40) + 'px) scale(' + (1 + glow) + ')';
+      const a = eo(p(t, .45 + i * .13, .85 + i * .13));
+      const flip = eio(p(t, 2.2 + i * .05, 2.5 + i * .05));
+      const pop = t > 2.85 ? .12 * Math.exp(-(t - 2.85) / .3) : 0;
+      n.style.opacity = a * (1 - gone);
+      n.style.transform = 'translateY(' + ((1 - a) * 40) + 'px) rotateX(' + (180 * flip) + 'deg) scale(' + (1 + pop) + ')';
+      n.querySelector('.ar').style.color = flip > .5 ? '#fff' : '#fff';
     });
   }
   if (R.open === 'words') {
@@ -226,7 +233,7 @@ window.at = t => {
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForTimeout(300);
     if (STILLS) {
-      for (const t of [1.2, 2.4, 3.4, 5.6, 9.6, 13.6]) {
+      for (const t of (process.env.TS || '1.2,2.4,3.4,5.6,9.6,13.6').split(',').map(Number)) {
         await pg.evaluate(t => window.at(t), t);
         await pg.screenshot({ path: path.join(OUT, `${r.name}-${t}.jpg`), type: 'jpeg', quality: 80 });
       }
