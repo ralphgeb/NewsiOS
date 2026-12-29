@@ -40,7 +40,7 @@ const REELS = [
     clips: [[DROP, 'briefings', 0.3, 1.6]], extra: 'topics' },
   { name: '03-markets', open: 'words', words: ['وش صار', 'في <em>السوق؟</em>'], sub: 'أخبار الأسهم العالمية، بالعربية',
     caps: [['أسهمك في الأخبار', 'من بلومبرغ ورويترز وفايننشال تايمز'], ['كل سهم <em>بوضوح</em>', 'ماذا حدث، ولماذا يهمّك']],
-    clips: [[DROP, 'stocks', 0.4, 1.4], [CUT, 'today', 7.4, 1.0]], extra: 'tick' },
+    clips: [[DROP, 'markets', 0.5, 1.0]] },
 ];
 
 function frames(name) {
