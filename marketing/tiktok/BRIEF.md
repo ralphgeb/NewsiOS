@@ -140,7 +140,7 @@ Once a week, write Ralph a short report (half a page) at the top of `log.md`:
 - what was posted and how each did, in one line each;
 - what worked and what didn't, and your best guess why;
 - what you propose for next week (3–5 posts) and any experiment;
-- any comments or messages that need his reply.
+- any comments or messages that need a reply from Ralph.
 
 ### Ideas for new content (propose to Ralph; new videos come through Ralph)
 New reels are made from the app's real screens by Ralph's development setup (a separate Claude session), so you don't need to edit video. Write a clear brief for the reel you want and give it to Ralph. Good directions to test:
