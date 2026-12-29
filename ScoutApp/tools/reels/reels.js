@@ -38,7 +38,7 @@ const REELS = [
   { name: '02-briefings', open: 'words', words: ['أخبارك', '<em>كما تحبها</em>'], sub: 'تقنية · مال · عالم · موضة',
     caps: [['أربعة ملخصات<br>كل صباح', 'اقرأها أو استمع إليها، بالعربية'], ['من <em>الأسواق</em> إلى الموضة', 'كل ما يهمّك، مرتّبًا لك']],
     clips: [[DROP, 'briefings', 0.3, 1.6]], extra: 'topics' },
-  { name: '03-markets', open: 'words', words: ['وش صار', 'في <em>السوق؟</em>'], sub: 'أخبار الأسهم العالمية، بالعربية',
+  { name: '03-markets', open: 'words', words: ['الأسواق العالمية،', '<em>بوضوح</em>'], size: 132, sub: 'أخبار الأسهم، بالعربية',
     caps: [['أسهمك في الأخبار', 'من بلومبرغ ورويترز وفايننشال تايمز'], ['كل سهم <em>بوضوح</em>', 'ماذا حدث، ولماذا يهمّك']],
     clips: [[DROP, 'markets', 0.5, 1.0]] },
 ];
@@ -57,7 +57,7 @@ function opening(r) {
 <div id="grid">${OUTLETS.map(o => `<div class="card"><div class="face en ${o[2]}">${o[0]}</div><div class="face ar">${o[1]}</div></div>`).join('')}</div>`;
   if (r.open === 'names') return `<div id="hook" class="small"><div class="w">${r.hook}</div><div class="pill" id="pill">${r.pill}</div></div>
 <div id="names">${OUTLETS.map(o => `<div class="nm"><span class="en ${o[2]}">${o[0]}</span><span class="ar">${o[1]}</span></div>`).join('')}</div>`;
-  return `<div id="hook">${r.words.map(w => `<div class="w">${w}</div>`).join('')}<div id="hooksub">${r.sub}</div></div>
+  return `<div id="hook">${r.words.map(w => `<div class="w"${r.size ? ` style="font-size:${r.size}px"` : ''}>${w}</div>`).join('')}<div id="hooksub">${r.sub}</div></div>
 <div class="bigwave" id="bigwave">${'<i></i>'.repeat(28)}</div>`;
 }
 
