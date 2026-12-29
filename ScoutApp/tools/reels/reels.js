@@ -89,10 +89,9 @@ em{font-style:normal;color:#FF6B6B}
 .sans{font-family:Inter,'Liberation Sans',sans-serif;font-weight:900;letter-spacing:-.5px}
 .serif{font-family:'Liberation Serif','DejaVu Serif',serif;font-weight:700}
 #names{position:absolute;left:60px;right:60px;top:830px;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:34px 56px;direction:ltr}
-#names{perspective:1400px}
-#names .nm{display:inline-grid;font-size:62px;color:#fff;white-space:nowrap;line-height:1.25;transform-style:preserve-3d}
-#names .nm span{grid-area:1/1;text-align:center;backface-visibility:hidden}
-#names .nm .ar{font-family:Cairo,sans-serif;font-weight:900;font-size:64px;direction:rtl;transform:rotateX(180deg);color:#fff}
+#names .nm{display:inline-grid;font-size:62px;color:#fff;white-space:nowrap;line-height:1.3;padding:0 4px}
+#names .nm span{grid-area:1/1;text-align:center}
+#names .nm .ar{font-family:Cairo,sans-serif;font-weight:900;font-size:64px;direction:rtl;opacity:0}
 .cap{position:absolute;left:50px;right:50px;top:200px;text-align:center}
 .cap h1{font-weight:900;font-size:110px;line-height:1.2;text-shadow:0 14px 40px rgba(0,0,0,.3)}
 .cap p{font-weight:800;font-size:48px;margin-top:14px;color:rgba(255,255,255,.9)}
@@ -170,11 +169,16 @@ window.at = t => {
     // in English one by one, then a quick flip of each into Arabic just before بالعربية lands
     all('#names .nm').forEach((n, i) => {
       const a = eo(p(t, .45 + i * .13, .85 + i * .13));
-      const flip = eio(p(t, 2.2 + i * .05, 2.5 + i * .05));
+      // a quick swap with no squashed frames: English slides up and out, Arabic slides up into place
+      const sw = eio(p(t, 2.2 + i * .05, 2.42 + i * .05));
       const pop = t > 2.85 ? .12 * Math.exp(-(t - 2.85) / .3) : 0;
       n.style.opacity = a * (1 - gone);
-      n.style.transform = 'translateY(' + ((1 - a) * 40) + 'px) rotateX(' + (180 * flip) + 'deg) scale(' + (1 + pop) + ')';
-      n.querySelector('.ar').style.color = flip > .5 ? '#fff' : '#fff';
+      n.style.transform = 'translateY(' + ((1 - a) * 40) + 'px) scale(' + (1 + pop) + ')';
+      const en = n.querySelector('.en'), ar = n.querySelector('.ar');
+      // English fades out in the first half, Arabic fades in in the second: never both, never cut
+      const eo2 = cl(sw * 2), ai = cl(sw * 2 - 1);
+      en.style.opacity = 1 - eo2; en.style.transform = 'scale(' + (1 - .15 * eo2) + ')';
+      ar.style.opacity = ai; ar.style.transform = 'scale(' + (1.15 - .15 * ai) + ')';
     });
   }
   if (R.open === 'words') {
